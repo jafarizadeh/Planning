@@ -15,7 +15,7 @@ html[data-winter="on"] .winter-pines {
 html[data-winter="on"] .logo { background: #234c43; }
 html[data-winter="on"] .calendar-card { border-color: #d8e4de; }
 html[data-winter="on"] .winter-calendar-scene {
-  position: relative; height: 63px; margin: -3px -2px 8px;
+  position: relative; margin: -3px -2px 8px; padding: 7px 8px 10px;
   overflow: hidden; border-radius: 12px; pointer-events: none;
   background: linear-gradient(180deg, #eff5f280, #f8faf9);
 }
@@ -24,12 +24,9 @@ html[data-winter="on"] .winter-calendar-scene::after {
   height: 16px; background: var(--surface); border-radius: 50% 50% 0 0; z-index: 0;
 }
 .winter-sleigh {
-  display: block; position: relative; z-index: 1; width: 218px; height: 57px; margin: 0 auto;
-  animation: winter-sleigh-glide 12s ease-in-out infinite;
-}
-@keyframes winter-sleigh-glide {
-  0%, 100% { transform: translate3d(-9px, 2px, 0) rotate(-1deg); }
-  50% { transform: translate3d(9px, -2px, 0) rotate(1deg); }
+  display: block; position: relative; z-index: 1;
+  width: min(100%, 300px); height: auto; aspect-ratio: 3 / 1;
+  object-fit: contain; margin: 0 auto;
 }
 
 /* Reuse the original envelope's DOM and open/locked states for a wrapped gift. */

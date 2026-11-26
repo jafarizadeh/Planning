@@ -4,6 +4,8 @@ const root = document.documentElement;
 const control = document.getElementById("winter-toggle");
 const panel = document.getElementById("winter-controls");
 const snow = document.getElementById("winter-snow");
+const santa = document.querySelector(".winter-sleigh");
+const home = document.getElementById("home-view");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const messages = {
   fr: {title: "Ambiance d’hiver", detail: "Neige douce, sapins et cadeaux", quiet: "Décor fixe · animations réduites", temporary: "Ce choix n’a pas pu être enregistré. Il reste actif pour cette session."},
@@ -31,6 +33,11 @@ function translateControls() {
 
 function syncMotion() {
   root.toggleAttribute("data-winter-paused", document.hidden);
+  // GIF playback cannot be paused with CSS. Use the existing still illustration
+  // when motion is reduced, the app is hidden, or its calendar is not visible.
+  const animate = enabled && !reducedMotion.matches && !document.hidden && !home.hidden;
+  const source = animate ? "./winter-santa.gif" : "./winter-sleigh.svg";
+  if (santa.getAttribute("src") !== source) santa.setAttribute("src", source);
 }
 
 function applyPreference() {
@@ -73,7 +80,8 @@ window.addEventListener("storage", event => {
 });
 document.addEventListener("visibilitychange", syncMotion);
 window.addEventListener("pageshow", syncMotion);
-reducedMotion.addEventListener("change", translateControls);
+reducedMotion.addEventListener("change", () => { translateControls(); syncMotion(); });
+new MutationObserver(syncMotion).observe(home, {attributes: true, attributeFilter: ["hidden"]});
 new MutationObserver(translateControls).observe(root, {attributes: true, attributeFilter: ["lang"]});
 translateControls();
 applyPreference();

@@ -251,7 +251,7 @@ Both use synthetic browser records only; no personal device profile is opened.
 ## Optional winter appearance
 
 The personal app now includes a small seasonal layer: gentle snowfall across the
-interface, snowy pine trees in the worked-days card, a Santa sleigh above the
+interface, snowy pine trees in the worked-days card, the supplied animated Santa GIF above the
 calendar controls, and a wrapped-gift appearance for the existing envelope.
 The envelope's financial labels, amount, locked/open behavior and single-payment
 visibility are unchanged. Nothing is added to the salary calculation.
@@ -266,11 +266,14 @@ The module has no payroll/core imports. `app.mjs`, `core.mjs`, `archive-db.mjs`
 and the PWA updater are byte-for-byte unchanged by this feature. Snow ignores
 pointer input, and all decorative images are hidden from assistive technology.
 The system's reduced-motion preference removes snowfall and sleigh motion;
-animations pause while the page is hidden. Assets are local, small SVG/CSS files
-and are included in the existing offline cache and release fingerprint.
+animations pause while the page is hidden. Small SVG/CSS assets
+and the original transparent GIF are stored locally and included in the existing offline cache
+and release fingerprint. The GIF is used without resampling or changing its
+original timing/loop metadata. The existing static SVG is shown for reduced
+motion, when the page is hidden, or while Settings is open.
 
 To remove the seasonal feature from a future release, remove its marked HTML
-hooks, the four `winter-*` public assets, and their entries in the build/worker
+hooks, the five `winter-*` public assets, and their entries in the build/worker
 asset lists. The original envelope DOM and all functional code remain in place.
 The settings switch restores the original appearance immediately without a new
 release.

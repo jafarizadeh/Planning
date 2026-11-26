@@ -15,7 +15,7 @@ export const PUBLIC_ASSETS=[
  "service-worker.js","manifest.webmanifest","icon.svg",
  "favicon-v2.png","apple-touch-icon-v2.png","icon-192-v2.png",
  "icon-512-v2.png","vercel.json",
- "winter-theme.css","winter-theme.mjs","winter-sleigh.svg","winter-pines.svg"
+ "winter-theme.css","winter-theme.mjs","winter-sleigh.svg","winter-pines.svg","winter-santa.gif"
 ];
 const files=new Set(PUBLIC_ASSETS);
 for(const filename of files){
