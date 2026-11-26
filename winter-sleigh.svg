@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="86" viewBox="0 0 320 86" fill="none" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="planning-winter-reindeer">
+      <path d="M12 34 7 42 15 49M22 35 20 45 28 49M37 31 44 36 42 44M41 27 50 31 55 38" stroke="#99704F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9 28C4 28 2 25 2 23 7 22 10 25 12 26" fill="#B78A60"/>
+      <ellipse cx="25" cy="29" rx="18" ry="8.5" fill="#B78A60"/>
+      <path d="M34 26 45 13C47 10 51 11 53 15L51 23 42 35Z" fill="#B78A60"/>
+      <path d="M45 21 41 28" stroke="#EBD9BA" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M48 12C43 12 42 9 43 7 47 7 49 9 50 11" fill="#B78A60"/>
+      <path d="M51 10 50 3 46 1M50 5 54 2M55 10 57 4 61 2M57 6 54 4" stroke="#866244" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M48 12C48 7 55 7 59 10L64 14C66 16 64 19 61 18L52 17C49 17 47 15 48 12Z" fill="#B78A60"/>
+      <path d="M58 15 63 16" stroke="#EBD9BA" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="56.5" cy="11.5" r="1" fill="#493D31"/>
+      <circle cx="64" cy="15" r="1.6" fill="#78523E"/>
+      <path d="M45 20 51 22" stroke="#B94345" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="46" cy="24.5" r="2" fill="#D6B46A"/>
+    </g>
+  </defs>
+
+  <!-- Fine, warm details retain contrast on both light and dark calendars. -->
+  <path d="M143 15V21M140 18H146M245 10V14M243 12H247" stroke="#D6B46A" stroke-width="1.2" stroke-linecap="round" opacity=".75"/>
+  <circle cx="159" cy="32" r="1.2" fill="#EADDC3" opacity=".85"/>
+  <circle cx="275" cy="68" r="1.3" fill="#EADDC3" opacity=".75"/>
+
+  <!-- Reins behind the animals and Santa's hand. -->
+  <path d="M119 46C152 40 181 28 224 41M120 49C154 55 183 48 224 41 246 44 269 34 295 32" stroke="#C8A35E" stroke-width="1.35" stroke-linecap="round"/>
+  <use href="#planning-winter-reindeer" transform="translate(176 20)"/>
+  <use href="#planning-winter-reindeer" transform="translate(246 11)"/>
+
+  <!-- Three wrapped gifts: pine, cranberry and cream. -->
+  <rect x="31" y="31" width="23" height="25" rx="2.5" fill="#34644F"/>
+  <path d="M42.5 31V56M31 39H54" stroke="#D7B66F" stroke-width="2.3"/>
+  <path d="M42.5 31C31 31 34 23 39 27L42.5 31C54 31 51 23 46 27Z" stroke="#D7B66F" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="56" y="35" width="20" height="21" rx="2.3" fill="#F2E8D3"/>
+  <path d="M66 35V56M56 42H76" stroke="#B94345" stroke-width="2.3"/>
+  <path d="M66 35C56 35 59 28 63 31L66 35C76 35 73 28 69 31Z" stroke="#B94345" stroke-width="1.7" stroke-linejoin="round"/>
+  <rect x="43" y="44" width="20" height="15" rx="2.3" fill="#9D3F48"/>
+  <path d="M53 44V59M43 49H63" stroke="#E4C48F" stroke-width="2"/>
+
+  <!-- Santa: cream trim and beard, a warm red coat, a small forward-facing profile. -->
+  <path d="M84 34C78 38 77 49 81 58L104 61C114 56 115 44 107 37L101 32Z" fill="#BF4849"/>
+  <path d="M81 53 109 55" stroke="#F3EAD8" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M82 46 107 48" stroke="#7C373D" stroke-width="3.2"/>
+  <rect x="96" y="44.8" width="5.4" height="5" rx=".7" stroke="#D7B66F" stroke-width="1.5"/>
+  <path d="M103 38C110 39 116 42 120 46L115 50 101 44Z" fill="#BF4849"/>
+  <path d="M114 44 117 48" stroke="#F3EAD8" stroke-width="4.3" stroke-linecap="round"/>
+  <circle cx="119.5" cy="47" r="2.9" fill="#E4BA98"/>
+  <path d="M103 58 112 59 115 64 105 65" fill="#3D4941"/>
+  <ellipse cx="93" cy="24.5" rx="8.7" ry="9" fill="#E4BA98"/>
+  <circle cx="101" cy="25" r="2.6" fill="#E4BA98"/>
+  <path d="M84.5 23C87 26 89 27 93 27 97 27 99 29 101 28 101 35 96 40 90 38 85 36 82 30 84.5 23Z" fill="#F5EEDF"/>
+  <path d="M93 28C96 26 98 27 99 29" stroke="#F5EEDF" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="97.5" cy="22.5" r=".9" fill="#493D31"/>
+  <path d="M84 16C82 7 90 3 97 6 102 8 106 13 110 17 103 13 100 14 100 18Z" fill="#BF4849"/>
+  <path d="M84 17C90 14 96 15 101 18" stroke="#F5EEDF" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="110" cy="17" r="3.6" fill="#F5EEDF"/>
+
+  <!-- Curved sleigh, restrained gold rail and runners. -->
+  <path d="M18 54C24 57 28 58 34 57L112 57C116 61 121 62 127 60 123 69 117 73 105 73H42C29 73 22 65 18 54Z" fill="#B94345"/>
+  <path d="M26 64C34 69 45 70 61 70H109C116 70 121 67 124 64 120 70 113 73 105 73H42C35 73 29 69 26 64Z" fill="#9D3F48"/>
+  <path d="M18 54C24 57 28 58 34 57H112C116 61 122 62 127 60" stroke="#D7B66F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43 73 41 77M104 73 106 77M24 74C31 78 38 79 50 79H106C120 79 129 73 130 66" stroke="#C8A35E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="./ios-picker-v14.css">
 <link rel="stylesheet" href="./quick-shifts-v15.css">
 <link rel="stylesheet" href="./hourly-pay.css">
+<link rel="stylesheet" href="./winter-theme.css">
 <link rel="icon" href="./favicon-v2.png" type="image/png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-v2.png">
@@ -29,6 +30,7 @@
 <main class="app-content">
 <section id="home-view" aria-label="Calendar">
 <section class="hero">
+ <img class="winter-pines winter-only" src="./winter-pines.svg" width="83" height="93" alt="" aria-hidden="true">
  <div class="hero-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 12.5 11 15l5-6"/><circle cx="12" cy="12" r="9"/></svg><span data-text="monthWorked">کارکرد این ماه</span></div>
  <div class="hero-main"><strong id="month-days" class="hero-number">۰</strong><span class="hero-unit" data-text="daysUnit">روز</span></div>
 
@@ -58,7 +60,7 @@
  </section>
  <button type="button" id="envelope-card" class="finance-card envelope-card is-locked" aria-disabled="true" aria-expanded="false" aria-label="Enveloppe">
   <span class="finance-card-head">
-   <span class="finance-icon envelope-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.7" y="5" width="18.6" height="14" rx="3"/><path d="m3.5 7 8.5 7 8.5-7"/></svg></span>
+   <span class="finance-icon envelope-icon" aria-hidden="true"><svg class="winter-gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><rect x="2.5" y="7" width="19" height="4" rx="1"/><path d="M12 7v14M12 7H8a2.5 2.5 0 1 1 2.5-2.5L12 7Zm0 0h4a2.5 2.5 0 1 0-2.5-2.5L12 7Z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.7" y="5" width="18.6" height="14" rx="3"/><path d="m3.5 7 8.5 7 8.5-7"/></svg></span>
    <span class="finance-head-text"><strong data-text="envelopeTitle">Enveloppe</strong></span>
   </span>
   <span class="envelope-stage" aria-hidden="true">
@@ -80,6 +82,7 @@
 </div>
 <div class="section-heading"><h2 data-text="calendarHeading">تقویم شیفت‌ها</h2><small data-text="tapHintShort">یک روز را انتخاب کن</small></div>
 <section class="calendar-card">
+ <div class="winter-calendar-scene winter-only" aria-hidden="true" inert><img class="winter-sleigh" src="./winter-sleigh.svg" width="218" height="57" alt=""></div>
  <div class="month-switcher">
   <button class="month-btn" id="previous-month" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
   <span class="month-name" id="month-label"></span>
@@ -107,6 +110,14 @@
 <section id="settings-view" hidden aria-label="Settings">
 <div class="settings-header"><h2 data-text="settingsTitle">تنظیمات</h2><p data-text="settingsDescription">تقویم را به سلیقهٔ خودت تنظیم کن.</p></div>
 <div id="settings-autosave-status" class="settings-autosave-status" data-state="idle" role="status" aria-live="polite" aria-atomic="true"><span class="settings-autosave-dot" aria-hidden="true"></span><span>Enregistrement automatique</span></div>
+<section id="winter-controls" class="settings-card winter-controls" hidden aria-labelledby="winter-title">
+ <button id="winter-toggle" class="winter-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="winter-title" aria-describedby="winter-detail">
+  <span class="winter-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17l17.32-10M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10.5 7.6 9.4 6.5 5.3M17.5 18.7l-1.1-4.1 4.1-1.1M6.5 18.7l1.1-4.1-4.1-1.1M20.5 10.5l-4.1-1.1 1.1-4.1"/></svg></span>
+  <span class="winter-toggle-copy"><strong id="winter-title">Ambiance d’hiver</strong><small id="winter-detail">Neige douce, sapins et cadeaux</small></span>
+  <span class="winter-switch" aria-hidden="true"></span>
+ </button>
+ <p id="winter-storage-note" class="winter-storage-note" role="status" hidden></p>
+</section>
 <form id="settings-form" novalidate>
 <section class="settings-card">
  <div class="card-head"><span class="card-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 6-5 12 0 18m0-18c5 6 5 12 0 18"/></svg></span><h3 data-text="display">نمایش تقویم</h3></div>
@@ -226,6 +237,8 @@
  </div>
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="winter-snow" class="winter-snow" aria-hidden="true" inert hidden></div>
+<script type="module" src="./winter-theme.mjs"></script>
 <script type="module" src="./app.mjs"></script>
 </body>
 </html>

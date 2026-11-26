@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="100" viewBox="0 0 96 100" fill="none" aria-hidden="true" focusable="false">
+  <!-- Two quiet evergreens, with generous space around their silhouettes. -->
+  <path d="M68 91V78" stroke="#96774E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M68 23 55 47H61L49 65H56L43 83C58 88 78 88 91 83L79 65H85L74 47H80Z" fill="#426F59"/>
+  <path d="m68 23-8 15c6 3 10 3 16 0Z" fill="#F2EFE5"/>
+  <path d="m61 47-6 9c9 4 20 4 26 0l-6-9c-4 3-9 3-14 0Z" fill="#F2EFE5"/>
+  <path d="m56 65-6 9c11 4 24 4 34 0l-6-9c-7 3-15 3-22 0Z" fill="#F2EFE5"/>
+  <path d="M29 93V77" stroke="#96774E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M29 7 13 35H20L7 57H15L1 80C18 87 40 87 58 80L43 57H51L37 35H45Z" fill="#2F5B47"/>
+  <path d="M29 7 19 25C26 29 33 29 39 25Z" fill="#F5F1E7"/>
+  <path d="m20 35-7 12c9 4 22 4 31 0l-7-12c-5 3-11 3-17 0Z" fill="#F5F1E7"/>
+  <path d="m15 57-8 13c14 5 28 5 44 0l-8-13c-10 5-19 5-28 0Z" fill="#F5F1E7"/>
+  <path d="M19 94H40M60 93H77" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="24" cy="53" r="1.7" fill="#D7B66F"/>
+  <circle cx="39" cy="77" r="1.7" fill="#D7B66F"/>
+  <circle cx="68" cy="63" r="1.4" fill="#D7B66F"/>
+</svg>

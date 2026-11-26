@@ -247,3 +247,41 @@ To test the real two-version update transition on Ubuntu:
     node --test release-build-tests.mjs
 
 Both use synthetic browser records only; no personal device profile is opened.
+
+## Optional winter appearance
+
+The personal app now includes a small seasonal layer: gentle snowfall across the
+interface, snowy pine trees in the worked-days card, a Santa sleigh above the
+calendar controls, and a wrapped-gift appearance for the existing envelope.
+The envelope's financial labels, amount, locked/open behavior and single-payment
+visibility are unchanged. Nothing is added to the salary calculation.
+
+Settings → **Ambiance d’hiver** / **حال‌وهوای زمستانی** turns the entire decoration
+off or on. It defaults to on and is not tied to a calendar date. The choice is a
+separate local preference, `planning-winter-theme-v1`; it is not written into the
+work archive, backups, monthly policies or IndexedDB. If that preference cannot
+be saved, the interface explains that the choice lasts only for the session.
+
+The module has no payroll/core imports. `app.mjs`, `core.mjs`, `archive-db.mjs`
+and the PWA updater are byte-for-byte unchanged by this feature. Snow ignores
+pointer input, and all decorative images are hidden from assistive technology.
+The system's reduced-motion preference removes snowfall and sleigh motion;
+animations pause while the page is hidden. Assets are local, small SVG/CSS files
+and are included in the existing offline cache and release fingerprint.
+
+To remove the seasonal feature from a future release, remove its marked HTML
+hooks, the four `winter-*` public assets, and their entries in the build/worker
+asset lists. The original envelope DOM and all functional code remain in place.
+The settings switch restores the original appearance immediately without a new
+release.
+
+Optional isolated browser verification (synthetic records and a fresh profile):
+
+```sh
+PLANNING_TEST_URL=http://127.0.0.1:8080/ node winter-browser-test.cjs
+```
+
+The check compares existing raw localStorage values and the IndexedDB archive
+before/after toggling and gift interaction, verifies the only writes are to the
+cosmetic key, and checks touch targets, RTL/dark mode, reduced motion and offline
+asset loading. Native iPhone/Safari verification remains a separate device check.

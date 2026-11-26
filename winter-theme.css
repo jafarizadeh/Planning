@@ -1,0 +1,162 @@
+/* Optional visual layer. Existing payroll elements, states and text stay intact. */
+.winter-only, .winter-gift-icon { display: none; }
+#winter-snow[hidden], #winter-controls[hidden], #winter-storage-note[hidden] { display: none; }
+
+html[data-winter="on"] .winter-only { display: block; }
+html[data-winter="on"] .hero {
+  background: linear-gradient(130deg, #183f39, #28554c);
+}
+html[data-winter="on"] .hero-label { color: #d4e8e1; max-width: calc(100% - 70px); }
+html[data-winter="on"] .hero-unit { color: #e3eee8; }
+html[data-winter="on"] .winter-pines {
+  position: absolute; inset-inline-end: 12px; bottom: -2px;
+  width: 83px; height: 93px; opacity: .94; pointer-events: none;
+}
+html[data-winter="on"] .logo { background: #234c43; }
+html[data-winter="on"] .calendar-card { border-color: #d8e4de; }
+html[data-winter="on"] .winter-calendar-scene {
+  position: relative; height: 63px; margin: -3px -2px 8px;
+  overflow: hidden; border-radius: 12px; pointer-events: none;
+  background: linear-gradient(180deg, #eff5f280, #f8faf9);
+}
+html[data-winter="on"] .winter-calendar-scene::after {
+  content: ""; position: absolute; inset: auto -8px -8px;
+  height: 16px; background: var(--surface); border-radius: 50% 50% 0 0; z-index: 0;
+}
+.winter-sleigh {
+  display: block; position: relative; z-index: 1; width: 218px; height: 57px; margin: 0 auto;
+  animation: winter-sleigh-glide 12s ease-in-out infinite;
+}
+@keyframes winter-sleigh-glide {
+  0%, 100% { transform: translate3d(-9px, 2px, 0) rotate(-1deg); }
+  50% { transform: translate3d(9px, -2px, 0) rotate(1deg); }
+}
+
+/* Reuse the original envelope's DOM and open/locked states for a wrapped gift. */
+html[data-winter="on"] .envelope-icon > svg:not(.winter-gift-icon) { display: none; }
+html[data-winter="on"] .envelope-icon > .winter-gift-icon { display: block; }
+html[data-winter="on"] .envelope-card .envelope-icon { color: #a7484b; background: #fbefec; }
+html[data-winter="on"] .envelope-card.is-available { border-color: #e7c8b5; }
+html[data-winter="on"] .envelope-card .env-shadow { bottom: 2px; height: 7px; background: #a56d4c30; filter: blur(4px); }
+html[data-winter="on"] .envelope-card .env-back,
+html[data-winter="on"] .envelope-card .env-front {
+  left: 16px; right: 16px; bottom: 5px; height: 39px;
+  clip-path: none; border-radius: 3px 3px 7px 7px;
+  background: linear-gradient(115deg, #c86865, #a7454b);
+}
+html[data-winter="on"] .envelope-card .env-front {
+  border: 1px solid #a54c4c40;
+  box-shadow: inset 0 3px 0 #90383c12, 0 4px 6px #6e333414;
+}
+html[data-winter="on"] .envelope-card .env-front::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 6px); width: 12px;
+  background: linear-gradient(90deg, #d6b270, #f3dfae 45%, #d9b777);
+  border-inline: 1px solid #f8e4b560;
+}
+html[data-winter="on"] .envelope-card .env-front::after {
+  content: ""; position: absolute; inset: 16px 0 auto; height: 7px;
+  background: linear-gradient(#edcc91, #dfb976); opacity: .9;
+}
+html[data-winter="on"] .envelope-card .env-flap {
+  left: 12px; right: 12px; bottom: 42px; height: 12px;
+  clip-path: none; border-radius: 3px;
+  background: linear-gradient(110deg, #db8075, #b95658);
+  border-top: 1px solid #e89c8e; box-shadow: 0 2px 2px #722d3420;
+  transform-origin: center; transform: none;
+  transition: transform .4s ease, opacity .25s ease;
+}
+html[data-winter="on"] .envelope-card .env-flap::before,
+html[data-winter="on"] .envelope-card .env-flap::after {
+  content: ""; position: absolute; top: -15px; width: 23px; height: 16px;
+  border: 5px solid #e2bc7b; box-shadow: inset 0 0 0 1px #b58a4c;
+}
+html[data-winter="on"] .envelope-card .env-flap::before {
+  left: calc(50% - 23px); border-radius: 14px 13px 3px 13px; transform: rotate(10deg);
+}
+html[data-winter="on"] .envelope-card .env-flap::after {
+  left: 50%; border-radius: 13px 14px 13px 3px; transform: rotate(-10deg);
+}
+html[data-winter="on"] .envelope-card .env-letter {
+  bottom: 12px; height: 43px; left: 9px; right: 9px;
+  border-radius: 7px; gap: 4px; transform: translateY(11px) scale(.94);
+  background: #fffaf1; color: #76532d;
+}
+html[data-winter="on"] .envelope-card .env-letter-line { display: none; }
+html[data-winter="on"] .envelope-card .env-lock { bottom: 11px; width: 25px; height: 25px; }
+html[data-winter="on"] .envelope-card .env-lock svg { width: 18px; height: 18px; }
+html[data-winter="on"] .envelope-card.is-locked .env-front,
+html[data-winter="on"] .envelope-card.is-locked .env-back { background: linear-gradient(115deg, #c5867e, #aa6867); }
+html[data-winter="on"] .envelope-card.is-locked .env-flap { background: linear-gradient(115deg, #d69d90, #b77975); }
+html[data-winter="on"] .envelope-card.is-open .env-flap {
+  transform: translate3d(-17px, -27px, 0) rotate(-14deg); opacity: 0;
+}
+html[data-winter="on"] .envelope-card.is-open .env-letter { transform: translateY(-22px) scale(1); opacity: 1; transition-delay: .07s; }
+
+/* Fixed above every app surface; all interaction passes through the snow. */
+.winter-snow {
+  position: fixed; inset: 0; z-index: 1000; width: 100%; max-width: 430px;
+  height: 100%; margin-inline: auto; overflow: hidden;
+  pointer-events: none !important; user-select: none; contain: strict;
+}
+.winter-snow * { pointer-events: none !important; }
+.winter-flake {
+  position: absolute; top: -12px; left: var(--snow-x);
+  width: var(--snow-size); height: var(--snow-size); border-radius: 50%;
+  background: #fff; box-shadow: 0 0 2px #7b9fad7a;
+  opacity: var(--snow-opacity);
+  animation: winter-snowfall var(--snow-speed) linear var(--snow-delay) infinite;
+}
+@keyframes winter-snowfall {
+  from { transform: translate3d(0, -12px, 0); }
+  to { transform: translate3d(var(--snow-drift), calc(100vh + 24px), 0); }
+}
+@supports (height: 100dvh) {
+  @keyframes winter-snowfall {
+    from { transform: translate3d(0, -12px, 0); }
+    to { transform: translate3d(var(--snow-drift), calc(100dvh + 24px), 0); }
+  }
+}
+html[data-winter-paused] .winter-flake,
+html[data-winter-paused] .winter-sleigh { animation-play-state: paused; }
+
+.winter-controls { margin-bottom: 18px; padding: 14px; }
+.winter-toggle {
+  display: flex; align-items: center; gap: 11px; width: 100%; min-height: 48px;
+  border: 0; padding: 2px 0; background: transparent; color: var(--ink); text-align: start;
+}
+.winter-toggle-icon {
+  display: grid; place-items: center; flex: none; width: 35px; height: 39px;
+  border-radius: 12px; color: #4c8072; background: #edf5f1;
+}
+.winter-toggle-icon svg { width: 23px; height: 23px; }
+.winter-toggle-copy { flex: 1; min-width: 0; }
+.winter-toggle-copy strong { display: block; font-size: 12px; font-weight: 720; }
+.winter-toggle-copy small { display: block; margin-top: 5px; font-size: 10px; line-height: 1.55; color: #627184; }
+.winter-switch {
+  display: block; position: relative; flex: none; width: 45px; height: 28px;
+  border-radius: 20px; background: #a8b1b9; transition: background .18s;
+}
+.winter-switch::after {
+  content: ""; position: absolute; top: 3px; inset-inline-start: 3px;
+  width: 22px; height: 22px; border-radius: 50%; background: white;
+  box-shadow: 0 1px 3px #183f3929; transition: inset-inline-start .18s;
+}
+.winter-toggle[aria-checked="true"] .winter-switch { background: #37846c; }
+.winter-toggle[aria-checked="true"] .winter-switch::after { inset-inline-start: 20px; }
+.winter-storage-note { color: #627184; font-size: 10px; line-height: 1.6; margin: 10px 0 0; }
+html[data-theme="dark"][data-winter="on"] .hero { background: linear-gradient(130deg, #183b35, #254a43); }
+html[data-theme="dark"][data-winter="on"] .calendar-card { border-color: #354a43; }
+html[data-theme="dark"][data-winter="on"] .winter-calendar-scene { background: linear-gradient(180deg, #273c3440, #27382f70); }
+html[data-theme="dark"][data-winter="on"] .envelope-card .envelope-icon { background: #3b2c2c; color: #e1a49a; }
+html[data-theme="dark"][data-winter="on"] .envelope-card.is-available { background: var(--surface); border-color: #705448; }
+html[data-theme="dark"] .winter-toggle-icon { color: #a1cebd; background: #273e35; }
+html[data-theme="dark"] .winter-toggle-copy small,
+html[data-theme="dark"] .winter-storage-note { color: var(--muted); }
+html[data-theme="dark"] .winter-switch { background: #576570; }
+@media (prefers-reduced-motion: reduce) {
+  .winter-snow { display: none !important; }
+  .winter-sleigh { animation: none; }
+  .winter-switch, .winter-switch::after { transition: none; }
+  html[data-winter="on"] .envelope-card .env-letter,
+  html[data-winter="on"] .envelope-card .env-flap { transition: none !important; }
+}

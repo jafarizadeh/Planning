@@ -14,7 +14,8 @@ export const PUBLIC_ASSETS=[
  "time-picker.mjs","pwa-updater.mjs","pwa-update-translations.mjs",
  "service-worker.js","manifest.webmanifest","icon.svg",
  "favicon-v2.png","apple-touch-icon-v2.png","icon-192-v2.png",
- "icon-512-v2.png","vercel.json"
+ "icon-512-v2.png","vercel.json",
+ "winter-theme.css","winter-theme.mjs","winter-sleigh.svg","winter-pines.svg"
 ];
 const files=new Set(PUBLIC_ASSETS);
 for(const filename of files){
