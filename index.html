@@ -1,15 +1,20 @@
 <!doctype html>
-<html lang="fr" dir="ltr" data-theme="light">
+<html lang="fr" dir="ltr" data-theme="dark" data-palette="ocean">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f6f8">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="preload" href="./manrope.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./theme-v13.css">
 <link rel="stylesheet" href="./ios-picker-v14.css">
 <link rel="stylesheet" href="./quick-shifts-v15.css">
 <link rel="stylesheet" href="./hourly-pay.css">
 <link rel="stylesheet" href="./winter-theme.css">
+<link rel="stylesheet" href="./palettes.css">
+<link rel="stylesheet" href="./planning.css">
+<link rel="stylesheet" href="./settings-v3.css">
+<link rel="stylesheet" href="./shift-v3.css">
 <link rel="icon" href="./favicon-v2.png" type="image/png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-v2.png">
@@ -20,139 +25,133 @@
 </head>
 <body>
 <div id="app" class="app-shell">
-<header class="header">
- <div class="header-title">
-  <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="m8 15 2 2 5-5"/></svg></span>
-  <div><h1 data-text="appTitle">برنامه شیفت‌ها</h1><p data-text="appSubtitle">تقویم کار و استراحت من</p></div>
- </div>
- <button id="go-today" type="button" class="today-compact" aria-label="Go to current month"></button>
+<header class="ph-line ph-header">
+ <h1 class="ph-brand"><span class="ph-logo" data-icon="calendarCheck"></span>Planning</h1>
+ <button class="ph-today" id="go-today" type="button" aria-haspopup="dialog"><span data-text="today">Aujourd’hui</span></button>
 </header>
 <main class="app-content">
 <section id="home-view" aria-label="Calendar">
-<section class="hero">
- <img class="winter-pines winter-only" src="./winter-pines.svg" width="83" height="93" alt="" aria-hidden="true">
- <div class="hero-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 12.5 11 15l5-6"/><circle cx="12" cy="12" r="9"/></svg><span data-text="monthWorked">کارکرد این ماه</span></div>
- <div class="hero-main"><strong id="month-days" class="hero-number">۰</strong><span class="hero-unit" data-text="daysUnit">روز</span></div>
-
-</section>
-<div class="finance-section-head">
- <div class="finance-kicker"><span class="finance-kicker-dot" aria-hidden="true"></span><span data-text="payBreakdown">Répartition du salaire</span></div>
- <span class="finance-period" id="finance-period"></span>
-</div>
-<div class="salary-strip" aria-label="Total salary">
- <span class="salary-strip-label" data-text="totalLabel">Total</span>
- <strong class="salary-strip-value money" id="salary-total" dir="ltr">0,00 €</strong>
-</div>
-<p id="pay-duration-summary" class="pay-duration-summary" hidden></p>
-<p id="pay-incomplete-notice" class="pay-incomplete-notice" role="status" hidden></p>
-<div class="finance-grid">
- <section class="finance-card payslip-card" aria-labelledby="payslip-heading">
-  <div class="finance-card-head">
-   <span class="finance-icon payslip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.9h8l4 4V21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2.1Z"/><path d="M14 3v5h4M8 12h7M8 15.5h7M8 19h4"/></svg></span>
-   <span class="finance-head-text"><strong id="payslip-heading" data-text="payslipTitle">Fiche de paie</strong></span>
+ <div class="ph-summary">
+  <div class="ph-panorama salary-strip" role="group">
+      <div class="ph-scene" aria-hidden="true">
+       <div class="ph-art">
+        <div class="ph-orb"></div>
+        <div class="ph-cloud c1"></div><div class="ph-cloud c2"></div><div class="ph-cloud c3"></div>
+        <div class="ph-range ph-back"></div><div class="ph-range ph-peaks"></div><div class="ph-range ph-face"></div><div class="ph-range ph-cap"></div>
+        <div class="ph-range ph-far"></div><div class="ph-range" id="ph-grove"></div>
+        <div class="ph-range ph-slope"></div><div class="ph-house"></div>
+        <div class="ph-range ph-near"></div><div class="ph-range" id="ph-trees"></div>
+        <div class="ph-range" id="ph-flakes"></div>
+        <div id="winter-snow" class="winter-snow" inert hidden></div>
+       </div>
+      </div>
+   <span id="finance-period" class="ph-eyebrow"></span>
+   <div id="salary-total" dir="ltr" class="ph-money money" aria-live="polite"></div>
+   <div class="ph-count"><span data-icon="calendar"></span><span><bdi id="month-days"></bdi> <span id="worked-label"></span></span></div>
+   <button id="winter-scene" type="button" class="winter-calendar-scene" aria-pressed="false" aria-labelledby="winter-title">
+    <img class="winter-pines" src="./winter-pines.svg" alt="" width="44" height="48">
+    <img class="winter-sleigh" src="./winter-sleigh.svg" alt="" width="150" height="50">
+   </button>
   </div>
-  <div class="payslip-value money" id="payslip-amount" dir="ltr">0,00 €</div>
-  <div class="payslip-footer">
-   <div class="payslip-limit"><span data-text="payslipLimit">Plafond</span><span class="money" id="payslip-cap" dir="ltr">711,00 €</span></div>
-   <div class="payslip-meter" role="progressbar" id="payslip-meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Fiche de paie"><span id="payslip-meter-fill"></span></div>
-   <span class="payslip-percent" id="payslip-percent">0 %</span>
-  </div>
- </section>
- <button type="button" id="envelope-card" class="finance-card envelope-card is-locked" aria-disabled="true" aria-expanded="false" aria-label="Enveloppe">
-  <span class="finance-card-head">
-   <span class="finance-icon envelope-icon" aria-hidden="true"><svg class="winter-gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><rect x="2.5" y="7" width="19" height="4" rx="1"/><path d="M12 7v14M12 7H8a2.5 2.5 0 1 1 2.5-2.5L12 7Zm0 0h4a2.5 2.5 0 1 0-2.5-2.5L12 7Z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.7" y="5" width="18.6" height="14" rx="3"/><path d="m3.5 7 8.5 7 8.5-7"/></svg></span>
-   <span class="finance-head-text"><strong data-text="envelopeTitle">Enveloppe</strong></span>
-  </span>
-  <span class="envelope-stage" aria-hidden="true">
-   <span class="envelope-illustration">
-    <span class="env-shadow"></span>
-    <span class="env-back"></span>
-    <span class="env-letter" id="envelope-letter">
-     <span class="env-letter-title" data-text="envelopeExtra">EXCÉDENT</span>
-     <strong class="money" id="envelope-amount" dir="ltr">0,00 €</strong>
-     <span class="env-letter-line"></span>
+  <div class="finance-grid ph-split">
+   <button class="payslip-card ph-sum" id="payslip-card" type="button" aria-expanded="false" aria-controls="payslip-details">
+    <span class="ph-box" data-icon="file"></span>
+    <span><small data-text="payslipTitle">Fiche de paie</small><b class="money" dir="ltr" id="payslip-amount"></b></span>
+   </button>
+   <button type="button" id="envelope-card" class="ph-sum" aria-expanded="false" aria-disabled="true">
+    <span class="ph-box ph-orange envelope-illustration">
+     <span id="mail-icon" data-icon="mail"></span><span class="winter-gift" data-icon="gift"></span>
     </span>
-    <span class="env-flap"></span>
-    <span class="env-front"></span>
-    <span class="env-lock"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="16" cy="16" r="11"/><path d="M8 24 24 8"/></svg></span>
-   </span>
-  </span>
-  <span class="envelope-caption" id="envelope-caption" data-text="envelopeLocked">Enveloppe indisponible</span>
- </button>
-</div>
-<div class="section-heading"><h2 data-text="calendarHeading">تقویم شیفت‌ها</h2><small data-text="tapHintShort">یک روز را انتخاب کن</small></div>
-<section class="calendar-card">
- <div class="winter-calendar-scene winter-only" aria-hidden="true" inert><img class="winter-sleigh" src="./winter-sleigh.svg" width="480" height="160" alt="" decoding="async"></div>
- <div class="month-switcher">
-  <button class="month-btn" id="previous-month" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
-  <span class="month-name" id="month-label"></span>
-  <button class="month-btn" id="next-month" type="button" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    <span><small data-text="envelopeTitle">Enveloppe</small>
+     <b id="envelope-action" class="ph-see"><span id="envelope-caption"></span><span data-icon="eye"></span></b>
+     <b class="env-letter" hidden><bdi class="money" dir="ltr" id="envelope-amount"></bdi><span data-icon="eyeOff"></span></b>
+    </span>
+   </button>
+  </div>
+  <div id="payslip-details" class="payslip-footer" hidden>
+   <div class="ph-line"><span data-text="payslipLimit">Plafond</span><strong id="payslip-cap" class="money" dir="ltr"></strong></div>
+   <div id="payslip-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span id="payslip-meter-fill"></span></div>
+   <span id="payslip-percent"></span>
+  </div>
+  <p id="pay-duration-summary" class="pay-duration-summary" hidden></p>
+  <p id="pay-incomplete-notice" class="pay-incomplete-notice" role="status" hidden></p>
  </div>
- <div class="weekdays" id="weekdays" aria-hidden="true"></div>
- <div class="calendar-grid" id="calendar-grid"></div>
-
+ <div class="ph-calendar">
+  <div class="ph-line ph-mhead">
+   <button id="month-label" type="button" class="ph-month" aria-haspopup="dialog">
+    <strong id="calendar-month"></strong> <span id="calendar-year"></span><span data-icon="down"></span>
+   </button>
+   <div class="ph-arrows">
+    <button id="previous-month" class="ph-icon" type="button" data-icon="left"></button>
+    <button id="next-month" class="ph-icon" type="button" data-icon="right"></button>
+   </div>
+  </div>
+  <div id="weekdays" class="ph-week" aria-hidden="true"></div>
+  <div id="calendar-grid" class="ph-grid" role="group" aria-describedby="shift-tip"></div>
+  <div class="ph-legend">
+   <span><i class="ph-dot ph-working"></i><span data-text="morning">Matin</span></span>
+   <span><i class="ph-dot ph-working ph-pm"></i><span data-text="evening">Soir</span></span>
+   <span><i class="ph-dot"></i><span data-ui="off">Repos</span></span>
+   <span><i class="ph-dot ph-unset"></i><span data-ui="unset">À saisir</span></span>
+  </div>
+  <p id="shift-tip" data-text="tip" hidden></p>
+ </div>
 </section>
-<div class="legend">
- <span class="legend-item"><span class="led work">✓</span><span data-text="worked">کار کردم</span></span>
- <span class="legend-item"><span class="led off">×</span><span data-text="didNotWork">کار نکردم</span></span>
- <span class="legend-item"><span class="led unset"></span><span data-text="notRecorded">ثبت نشده</span></span>
-</div>
-<div class="tip">
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
- <span data-text="tip">برای ثبت یا تغییر شیفت، روی روز موردنظر بزن.</span>
-</div>
-<section class="history-section" aria-labelledby="history-heading">
- <div class="section-heading"><h2 id="history-heading" data-text="historyTitle">تاریخچهٔ ماهانه</h2><small data-text="historySubtitle">تمام ماه‌های ثبت‌شده</small></div>
- <div id="history-months" class="history-months"></div>
- <p class="history-footnote" data-text="historyNotice">سوابق ماه‌های قبل با تغییر نرخ ماه جدید دست‌نخورده باقی می‌مانند.</p>
-</section>
+<section id="history-view" class="history-section" aria-labelledby="history-heading" hidden>
+ <h2 class="ph-page-title" id="history-heading" data-ui="history">Historique</h2>
+ <span data-text="historyTitle" id="history-title" hidden></span>
+ <div id="history-months" aria-describedby="history-title"></div>
+ <p class="history-footnote" data-text="historyNotice"></p>
 </section>
 <section id="settings-view" hidden aria-label="Settings">
-<div class="settings-header"><h2 data-text="settingsTitle">تنظیمات</h2><p data-text="settingsDescription">تقویم را به سلیقهٔ خودت تنظیم کن.</p></div>
-<div id="settings-autosave-status" class="settings-autosave-status" data-state="idle" role="status" aria-live="polite" aria-atomic="true"><span class="settings-autosave-dot" aria-hidden="true"></span><span>Enregistrement automatique</span></div>
-<section id="winter-controls" class="settings-card winter-controls" hidden aria-labelledby="winter-title">
+<div class="settings-header"><h2 data-text="settingsTitle" data-ui="settingsTitle">Réglages</h2></div>
+<div class="settings-card" id="appearance-controls">
+ <div class="palette-tray">
+  <fieldset class="palette-field">
+   <legend><span class="palette-caption">
+    <span id="palette-title">Palette de couleurs</span>
+    <strong id="palette-name" aria-live="polite"></strong>
+   </span></legend>
+   <div id="palette-options"></div>
+   <span id="palette-default" hidden>Par défaut</span>
+   <p id="palette-note" role="status" hidden></p>
+  </fieldset>
+ </div>
+ <fieldset class="appearance-field"><legend class="field-label" data-text="themeLabel">ظاهر برنامه</legend><div class="appearance-segment" role="radiogroup" aria-label="Appearance">
+ <label class="appearance-option"><input type="radio" name="theme" value="light"><span class="appearance-value"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-sun" aria-hidden="true" focusable="false"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><span data-text="themeLight">روشن</span></span></label>
+ <label class="appearance-option"><input type="radio" name="theme" value="dark" checked><span class="appearance-value"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-moon" aria-hidden="true" focusable="false"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"/></svg><span data-text="themeDark">تیره</span></span></label>
+ </div></fieldset>
+</div>
+<section id="winter-controls" class="winter-controls" hidden aria-labelledby="winter-heading">
+ <h3 class="settings-subtitle" id="winter-heading" data-ui="calendarDecor">Décor du calendrier</h3>
+ <div class="settings-card">
  <button id="winter-toggle" class="winter-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="winter-title" aria-describedby="winter-detail">
   <span class="winter-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17l17.32-10M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10.5 7.6 9.4 6.5 5.3M17.5 18.7l-1.1-4.1 4.1-1.1M6.5 18.7l1.1-4.1-4.1-1.1M20.5 10.5l-4.1-1.1 1.1-4.1"/></svg></span>
-  <span class="winter-toggle-copy"><strong id="winter-title">Ambiance d’hiver</strong><small id="winter-detail">Neige douce, sapins et cadeaux</small></span>
+  <span class="winter-toggle-copy"><strong id="winter-title">Ambiance d’hiver</strong><small hidden id="winter-detail">Neige douce, sapins et cadeaux</small></span>
   <span class="winter-switch" aria-hidden="true"></span>
  </button>
+ </div>
  <p id="winter-storage-note" class="winter-storage-note" role="status" hidden></p>
 </section>
 <form id="settings-form" novalidate>
-<section class="settings-card">
- <div class="card-head"><span class="card-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 6-5 12 0 18m0-18c5 6 5 12 0 18"/></svg></span><h3 data-text="display">نمایش تقویم</h3></div>
- <div class="field picker-field">
-  <span class="field-label" id="language-field-label" data-text="languageLabel">زبان برنامه</span>
-  <div class="picker-trigger-wrap">
-   <button type="button" class="picker-trigger" id="language-picker-trigger" data-picker="language" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="language-field-label language-picker-current">
-    <span class="picker-trigger-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-4.5 5.6-4.5 12.4 0 18m0-18c4.5 5.6 4.5 12.4 0 18"/></svg></span>
-    <span class="picker-trigger-copy"><strong id="language-picker-current">Français</strong><small id="language-picker-subtitle">Français · France</small></span>
-    <span class="picker-trigger-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>
-   </button>
-   <select id="language-select" class="picker-native" tabindex="-1" aria-hidden="true"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="fa">فارسی</option><option value="es">Español</option><option value="zh">简体中文</option><option value="hi">हिन्दी</option><option value="ur">اردو</option></select>
-  </div>
- </div>
- <div class="field picker-field">
-  <span class="field-label" id="weekstart-field-label" data-text="weekStarts">اولین روز هفته</span>
-  <div class="picker-trigger-wrap">
-   <button type="button" class="picker-trigger" id="weekstart-picker-trigger" data-picker="weekstart" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="weekstart-field-label weekstart-picker-current">
-    <span class="picker-trigger-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5M17 3v5M3 10h18M8 15h3"/></svg></span>
-    <span class="picker-trigger-copy"><strong id="weekstart-picker-current">دوشنبه</strong><small id="weekstart-picker-subtitle"></small></span>
-    <span class="picker-trigger-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>
-   </button>
-   <select id="weekstart-select" class="picker-native" tabindex="-1" aria-hidden="true"><option value="1" data-text="monday">دوشنبه</option><option value="6" data-text="saturday">شنبه</option><option value="0" data-text="sunday">یکشنبه</option></select>
-  </div>
- </div>
- <fieldset class="appearance-field"><legend class="field-label" data-text="themeLabel">ظاهر برنامه</legend><div class="appearance-segment" role="radiogroup" aria-label="Appearance">
- <label class="appearance-option"><input type="radio" name="theme" value="light" checked><span class="appearance-value"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-sun" aria-hidden="true" focusable="false"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><span data-text="themeLight">روشن</span></span></label>
- <label class="appearance-option"><input type="radio" name="theme" value="dark"><span class="appearance-value"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-moon" aria-hidden="true" focusable="false"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"/></svg><span data-text="themeDark">تیره</span></span></label>
- </div></fieldset>
-</section>
-
-<section class="settings-card finance-settings-card">
- <div class="card-head">
-  <span class="card-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 8.2a4.4 4.4 0 1 0 0 7.6M7 11h7M7 13h7"/></svg></span>
-  <h3 data-text="financeSettings">Calcul du salaire</h3>
+<section class="finance-settings-card">
+ <h3 class="settings-subtitle" data-text="financeSettings">Rémunération</h3>
+ <div class="settings-card finance-inputs">
+  <label class="field" id="shift-rate-field">
+   <span class="field-label" data-text="rateLabel">Montant par shift</span>
+   <span class="money-input-wrap"><input id="shift-rate-input" aria-describedby="shift-rate-input-feedback" class="field-control money-input" type="number" inputmode="decimal" min="0" max="100000" step="0.01" value="40.00" required><span aria-hidden="true">€</span></span>
+   <small class="settings-field-feedback" id="shift-rate-input-feedback" hidden></small>
+  </label>
+  <label class="field" id="hourly-rate-field" hidden>
+   <span class="field-label" data-text="hourlyRateLabel">Taux horaire</span>
+   <span class="money-input-wrap"><input id="hourly-rate-input" aria-describedby="hourly-rate-input-feedback" class="field-control money-input" type="number" inputmode="decimal" min="0" max="100000" step="0.01" value="10.00"><span aria-hidden="true">€/h</span></span>
+   <small class="settings-field-feedback" id="hourly-rate-input-feedback" hidden></small>
+  </label>
+ <label class="field" id="payslip-cap-field">
+ <span class="field-label" data-text="capLabel">Plafond de la fiche de paie</span>
+ <span class="money-input-wrap"><input id="payslip-cap-input" aria-describedby="payslip-cap-input-feedback" class="field-control money-input" type="number" inputmode="decimal" min="0" max="100000" step="0.01" value="711.00" required><span aria-hidden="true">€</span></span>
+   <small class="settings-field-feedback" id="payslip-cap-input-feedback" hidden></small>
+ </label>
  </div>
  <p class="pay-settings-period" id="pay-settings-period"></p>
  <fieldset class="pay-mode-field">
@@ -162,19 +161,6 @@
    <label class="pay-mode-option"><input type="radio" name="pay-mode" value="hourly"><span data-text="modeHourly">À l’heure</span></label>
   </div>
  </fieldset>
- <div class="finance-inputs">
-  <label class="field" id="shift-rate-field">
-   <span class="field-label" data-text="rateLabel">Taux par créneau</span>
-   <span class="money-input-wrap"><input id="shift-rate-input" aria-describedby="shift-rate-input-feedback" class="field-control money-input" type="number" inputmode="decimal" min="0" max="100000" step="0.01" value="40.00" required><span aria-hidden="true">€</span></span>
-   <small class="settings-field-feedback" id="shift-rate-input-feedback" hidden></small>
-  </label>
-  <label class="field" id="hourly-rate-field" hidden>
-   <span class="field-label" data-text="hourlyRateLabel">Taux horaire</span>
-   <span class="money-input-wrap"><input id="hourly-rate-input" aria-describedby="hourly-rate-input-feedback" class="field-control money-input" type="number" inputmode="decimal" min="0" max="100000" step="0.01" value="10.00"><span aria-hidden="true">€/h</span></span>
-   <small class="settings-field-feedback" id="hourly-rate-input-feedback" hidden></small>
-  </label>
-
- </div>
  <p class="hourly-mode-note" id="hourly-mode-note" data-text="hourlyModeNote" hidden></p>
  <fieldset class="default-hours-settings" id="default-hours-settings" hidden><legend class="field-label" data-text="defaultTimesTitle">Horaires par défaut</legend>
  <div class="default-shift-row"><strong data-text="morning">Matin</strong><div class="time-range-row">
@@ -192,37 +178,73 @@
  <label class="pay-mode-option"><input type="radio" name="payment-mode" value="split" checked><span data-text="paymentSplit">En deux fois</span></label>
  </div></fieldset>
  <p class="payment-mode-note" id="payment-mode-note"></p>
- <label class="field" id="payslip-cap-field">
- <span class="field-label" data-text="capLabel">Plafond fiche de paie</span>
- <span class="money-input-wrap"><input id="payslip-cap-input" aria-describedby="payslip-cap-input-feedback" class="field-control money-input" type="number" inputmode="decimal" min="0" max="100000" step="0.01" value="711.00" required><span aria-hidden="true">€</span></span>
-   <small class="settings-field-feedback" id="payslip-cap-input-feedback" hidden></small>
- </label>
  <p class="finance-settings-note" data-text="policyNote"></p>
 </section>
+<section>
+ <h3 class="settings-subtitle" data-text="display">Affichage du calendrier</h3>
+ <div class="settings-card">
+ <div class="field picker-field">
+  <div class="picker-trigger-wrap">
+   <button type="button" class="picker-trigger" id="language-picker-trigger" data-picker="language" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="language-field-label language-picker-current">
+    <span class="picker-trigger-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-4.5 5.6-4.5 12.4 0 18m0-18c4.5 5.6 4.5 12.4 0 18"/></svg></span>
+    <span class="field-label" id="language-field-label" data-text="languageLabel">زبان برنامه</span>
+    <span class="picker-trigger-copy"><strong id="language-picker-current">Français</strong><small hidden id="language-picker-subtitle">Français · France</small></span>
+    <span class="picker-trigger-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>
+   </button>
+   <select id="language-select" class="picker-native" tabindex="-1" aria-hidden="true"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="fa">فارسی</option><option value="es">Español</option><option value="zh">简体中文</option><option value="hi">हिन्दी</option><option value="ur">اردو</option></select>
+  </div>
+ </div>
+ <div class="field picker-field">
+  <div class="picker-trigger-wrap">
+   <button type="button" class="picker-trigger" id="weekstart-picker-trigger" data-picker="weekstart" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="weekstart-field-label weekstart-picker-current">
+    <span class="picker-trigger-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5M17 3v5M3 10h18M8 15h3"/></svg></span>
+    <span class="field-label" id="weekstart-field-label" data-text="weekStarts">اولین روز هفته</span>
+    <span class="picker-trigger-copy"><strong id="weekstart-picker-current">دوشنبه</strong><small hidden id="weekstart-picker-subtitle"></small></span>
+    <span class="picker-trigger-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></span>
+   </button>
+   <select id="weekstart-select" class="picker-native" tabindex="-1" aria-hidden="true"><option value="1" data-text="monday">دوشنبه</option><option value="6" data-text="saturday">شنبه</option><option value="0" data-text="sunday">یکشنبه</option></select>
+  </div>
+ </div>
+ </div>
+</section>
 </form>
-<section class="settings-card" style="margin-top:20px">
- <div class="card-head"><span class="card-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h7"/></svg></span><h3 data-text="dataHeading">اطلاعات و پشتیبان‌گیری</h3></div>
- <button class="action-btn" type="button" id="export-backup"><span class="action-main"><span data-text="exportData">دریافت فایل پشتیبان</span></span><span class="action-arrow">›</span></button>
- <button class="action-btn" type="button" id="import-backup"><span class="action-main"><span data-text="importData">بازیابی فایل پشتیبان</span></span><span class="action-arrow">›</span></button>
+<div id="settings-autosave-status" class="settings-autosave-status" data-state="idle" role="status" aria-live="polite" aria-atomic="true"><span class="settings-autosave-dot" aria-hidden="true"></span><span>Enregistrement automatique</span></div>
+<section>
+ <h3 class="settings-subtitle" data-text="dataHeading">Données et sauvegarde</h3>
+ <div class="settings-card">
+ <button class="action-btn" type="button" id="export-backup"><span class="action-main"><span data-text="exportData">دریافت فایل پشتیبان</span></span><span class="action-arrow" aria-hidden="true">›</span></button>
+ <button class="action-btn" type="button" id="import-backup"><span class="action-main"><span data-text="importData">بازیابی فایل پشتیبان</span></span><span class="action-arrow" aria-hidden="true">›</span></button>
  <input type="file" id="backup-file" accept="application/json,.json" hidden>
+ </div>
  <div class="archive-safety">
   <span class="archive-safety-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6l-8-4Z"/><path d="m8 12 3 3 5-6"/></svg></span>
   <div><strong data-text="historyProtected">حفظ تاریخچه فعال است</strong><p id="archive-status" role="status" aria-live="polite"></p></div>
  </div>
  <p class="privacy-note" data-text="privacy">اطلاعات فقط در مرورگر همین دستگاه ذخیره می‌شود. برای نگهداری امن، گاهی فایل پشتیبان بگیر.</p>
 </section>
-<div class="settings-fineprint">Planning · v2.5</div>
+<p class="settings-fineprint">Planning v3.0</p>
 </section>
 </main>
-<nav class="bottom-nav" aria-label="Main navigation">
- <button id="nav-home" class="nav-item active" type="button" aria-current="page">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span data-text="calendarTab">تقویم</span>
- </button>
- <button id="nav-settings" class="nav-item" type="button">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 17h16M9 3v8m6 2v8"/><circle cx="9" cy="11" r="2"/><circle cx="15" cy="13" r="2"/></svg><span data-text="settingsTab">تنظیمات</span>
- </button>
+<nav class="ph-nav" aria-label="Navigation">
+ <button id="nav-home" type="button" aria-current="page" aria-controls="home-view"><span data-icon="calendarDays"></span><span data-text="calendarTab">Calendrier</span></button>
+ <button id="nav-history" type="button" aria-controls="history-view"><span data-icon="history"></span><span data-ui="history">Historique</span></button>
+ <button id="nav-settings" type="button" aria-controls="settings-view"><span data-icon="sliders"></span><span data-text="settingsTab">Réglages</span></button>
 </nav>
 </div>
+<dialog id="month-picker" aria-labelledby="month-picker-title">
+ <div class="month-picker-content">
+  <div class="picker-notch"></div>
+  <div class="ph-line"><h2 id="month-picker-title" data-ui="chooseMonth">Choisir un mois</h2>
+   <button type="button" class="ph-icon" id="month-close" data-icon="close"></button>
+  </div>
+  <div class="ph-years">
+   <button type="button" class="ph-icon" id="year-prev" data-icon="left"></button>
+   <span id="picker-year" aria-live="polite"></span>
+   <button type="button" class="ph-icon" id="year-next" data-icon="right"></button>
+  </div>
+  <div class="ph-months" id="picker-months"></div>
+ </div>
+</dialog>
 <div id="sheet-root"></div>
 <div id="picker-root"></div>
 <div id="time-picker-root"></div>
@@ -237,7 +259,6 @@
  </div>
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<div id="winter-snow" class="winter-snow" aria-hidden="true" inert hidden></div>
 <script type="module" src="./winter-theme.mjs"></script>
 <script type="module" src="./app.mjs"></script>
 </body>

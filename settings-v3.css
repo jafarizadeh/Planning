@@ -1,0 +1,292 @@
+/* Settings share the calendar's typography and active palette. */
+#settings-view {
+  padding-block: 2px 20px;
+  color: var(--ph-ink);
+  overflow-wrap: anywhere;
+}
+#settings-view .settings-header { margin: 10px 0 21px; padding: 0; }
+#settings-view .settings-header h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -1px;
+  color: inherit;
+}
+html:is([dir="rtl"],[lang="hi"]) #settings-view .settings-header h2 { letter-spacing: normal; }
+#settings-view .settings-subtitle,
+#settings-view .appearance-field legend {
+  color: var(--ph-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 0;
+  margin: 23px 0 9px;
+}
+#settings-view .settings-card {
+  margin: 0;
+  padding: 0;
+  background: var(--ph-surface);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 1px 4px var(--ph-shadow), 0 0 0 1px var(--ph-fine);
+}
+#settings-view :is(button,input):focus-visible { outline: 2px solid var(--ph-brand); outline-offset: 2px; }
+
+/* Keep both groups of radios together, while only the swatch tray has a surface. */
+#settings-view #appearance-controls { background: transparent; box-shadow: none; }
+#settings-view .palette-tray {
+  padding: 12px 12px 14px;
+  border-radius: 18px;
+  background: var(--ph-surface);
+  box-shadow: 0 0 0 1px var(--ph-fine);
+}
+#settings-view .palette-field { margin: 0; }
+#settings-view .palette-field legend { width: 100%; }
+#settings-view .palette-caption {
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 3px 4px;
+  color: var(--ph-muted);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.55;
+}
+#settings-view #palette-name { text-align: end; font-weight: 800; color: var(--ph-ink); }
+#settings-view #palette-options { gap: 7px; }
+#settings-view #palette-options label { min-height: 44px; min-width: 0; }
+#settings-view .palette-swatch { border: 0; padding: 4px; }
+#settings-view .palette-swatch span:first-child { border-radius: 8px 0 0 8px; }
+#settings-view .palette-swatch span:last-child { border-radius: 0 8px 8px 0; }
+#settings-view .palette-swatch::before { content: none; }
+#settings-view #palette-options input:checked + .palette-swatch {
+  box-shadow: inset 0 0 0 2px var(--ph-brand);
+}
+#settings-view #palette-options input:checked + .palette-swatch::after {
+  right: 0;
+  bottom: 0;
+  font-size: 11px;
+  background: var(--ph-brand);
+  color: var(--ph-paper);
+  box-shadow: 0 0 0 2px var(--ph-surface);
+}
+#settings-view #palette-note { font-size: 12px; color: var(--ph-ink); }
+#settings-view .appearance-field { margin-top: 23px; }
+#settings-view .appearance-field legend { margin-top: 0; }
+#settings-view .appearance-segment { gap: 8px; background: transparent; padding: 0; border: 0; }
+#settings-view .appearance-value {
+  border-radius: 12px;
+  border: 1px solid var(--ph-fine);
+  background: var(--ph-surface);
+  color: var(--ph-ink);
+  gap: 10px;
+  min-height: 62px;
+  font-weight: 700;
+  font-size: 14px;
+}
+#settings-view .appearance-value svg { flex: none; width: 18px; height: 18px; color: inherit; }
+#settings-view .appearance-option input:checked + .appearance-value {
+  color: var(--ph-brand);
+  background: var(--ph-wash);
+  border-color: var(--ph-brand);
+}
+#settings-view :is(.appearance-option,.pay-mode-option,#palette-options) input:focus-visible + span {
+  outline: 2px solid var(--ph-brand);
+  outline-offset: 2px;
+}
+
+/* Winter stays independent of the day/night and palette choices. */
+#settings-view #winter-controls { margin: 0; padding: 0; }
+#settings-view #palette-default { display: none; }
+#settings-view .finance-settings-card { background: transparent; }
+#settings-view .winter-toggle {
+  color: var(--ph-ink);
+  font-size: 14px;
+  padding: 16px 15px;
+  gap: 8px;
+  border-radius: 20px;
+}
+#settings-view .winter-toggle-icon {
+  width: 19px;
+  height: 19px;
+  color: inherit;
+  background: transparent;
+}
+#settings-view .winter-toggle-icon svg { width: 19px; height: 19px; }
+#settings-view .winter-toggle-copy strong { font-size: inherit; font-weight: 700; }
+#settings-view .winter-switch { width: 43px; height: 25px; background: var(--ph-rest); }
+#settings-view .winter-toggle[aria-checked=true] .winter-switch { background: var(--ph-brand); }
+#settings-view .winter-toggle .winter-switch::after {
+  width: 19px;
+  height: 19px;
+  background: var(--ph-paper);
+  box-shadow: 0 1px 3px var(--ph-shadow);
+}
+#settings-view .winter-toggle[aria-checked=true] .winter-switch::after { inset-inline-start: 21px; }
+#settings-view .winter-storage-note { margin: 0; padding: 0 15px 14px; font-size: 12px; color: var(--ph-ink); }
+
+/* Monetary values are editable in place. Validation remains attached to each input. */
+#settings-view .finance-inputs { grid-template-columns: minmax(0,1fr); gap: 0; }
+#settings-view .finance-inputs .field {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) min(41%,118px);
+  align-items: center;
+  column-gap: 8px;
+  margin: 0 15px;
+  padding: 6px 0;
+}
+#settings-view #payslip-cap-field { border-top: 1px solid var(--ph-fine); }
+#settings-view .field-label {
+  color: var(--ph-ink);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 700;
+  min-height: 0;
+  margin: 0;
+  letter-spacing: normal;
+}
+#settings-view .money-input-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: 10px;
+}
+#settings-view .money-input-wrap input.money-input {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ph-ink);
+  background: transparent;
+  border: 0;
+  padding: 6px 4px;
+  border-radius: 8px;
+  text-align: right;
+}
+#settings-view .money-input-wrap > span {
+  position: static;
+  white-space: nowrap;
+  transform: none;
+  color: var(--ph-ink);
+  font-weight: 700;
+  font-size: 14px;
+}
+#settings-view .money-input-wrap:focus-within { background: var(--ph-soft); }
+#settings-view .money-input-wrap input:is(:focus,[aria-invalid=true]) {
+  outline: 2px solid var(--ph-brand);
+  outline-offset: -2px;
+}
+#settings-view .settings-field-feedback {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 4px 0 8px;
+  color: var(--ph-ink);
+}
+#settings-view :is(.pay-settings-period,.payment-mode-note,.default-times-note,
+  .hourly-mode-note,.finance-settings-note,.privacy-note,.archive-safety p,.settings-autosave-status) {
+  color: var(--ph-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 500;
+  margin: 10px 0 0;
+}
+#settings-view .settings-autosave-status[data-state=error],
+#settings-view .settings-autosave-status[data-state=invalid] { color: var(--ph-ink); font-weight: 800; }
+#settings-view .settings-autosave-dot { background: currentColor; }
+#settings-view .finance-settings-note { border: 0; padding: 0; background: transparent; }
+#settings-view .pay-mode-field,
+#settings-view .payment-mode-field,
+#settings-view .default-hours-settings { margin: 18px 0 0; padding: 0; border: 0; }
+#settings-view #settings-form legend { padding: 0; margin: 0 0 9px; font-size: 13px; color: var(--ph-muted); }
+#settings-view .pay-mode-segment {
+  background: var(--ph-soft);
+  border-color: var(--ph-fine);
+  border-radius: 16px;
+}
+#settings-view .pay-mode-option > span { min-height: 44px; border-radius: 12px; font-size: 13px; color: var(--ph-muted); }
+#settings-view .pay-mode-option input:checked + span {
+  background: var(--ph-surface);
+  color: var(--ph-ink);
+  box-shadow: 0 1px 4px var(--ph-shadow);
+}
+#settings-view .default-shift-row {
+  border: 0;
+  background: var(--ph-surface);
+  padding: 14px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--ph-fine);
+}
+#settings-view .default-shift-row > strong { color: var(--ph-ink); font-size: 14px; }
+#settings-view .time-value-button {
+  color: var(--ph-ink);
+  background: var(--ph-soft);
+  border-color: var(--ph-fine);
+  padding: 9px 10px;
+  flex-wrap: wrap;
+}
+#settings-view .time-value-label { font-size: 12px; color: var(--ph-muted); }
+#settings-view .time-value-button strong { color: var(--ph-brand); }
+
+/* Calendar preferences and backups use the same row treatment. */
+#settings-view .picker-field { margin: 0; }
+#settings-view .picker-field + .picker-field,
+#settings-view .action-btn + .action-btn { border-top: 1px solid var(--ph-fine); }
+#settings-view .picker-trigger,
+#settings-view .action-btn {
+  padding: 16px 15px;
+  border: none;
+  color: var(--ph-ink);
+  background: transparent;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 8px;
+  box-shadow: none;
+}
+#settings-view .picker-trigger { min-height: 57px; }
+#settings-view .picker-trigger :is(.picker-trigger-symbol,.picker-trigger-arrow) {
+  color: var(--ph-muted);
+  width: 19px;
+  height: 19px;
+  background: transparent;
+}
+#settings-view .picker-trigger-symbol svg { width: 19px; height: 19px; }
+#settings-view .picker-trigger .field-label { flex: 1; }
+#settings-view .picker-trigger-copy { flex: 0 1 auto; max-width: 43%; }
+#settings-view .picker-trigger-copy strong {
+  font-size: 13px;
+  color: var(--ph-brand);
+  white-space: normal;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+#settings-view .action-arrow { color: var(--ph-muted); line-height: 1; font-size: 21px; }
+html[dir="rtl"] #settings-view .action-arrow { transform: rotate(180deg); }
+#settings-view .archive-safety {
+  color: var(--ph-ink);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin-top: 18px;
+  gap: 8px;
+}
+#settings-view .archive-safety-icon { background: transparent; color: var(--ph-muted); width: 20px; height: 20px; }
+#settings-view .archive-safety strong { color: var(--ph-ink); font-size: 13px; }
+#settings-view .archive-safety p { margin: 5px 0 0; }
+@media (max-width: 359px) {
+  #settings-view #palette-options { gap: 4px; }
+  #settings-view .finance-inputs .field { margin-inline: 11px; }
+  #settings-view .field-label { font-size: 13px; }
+  #settings-view .money-input-wrap input.money-input { padding-inline: 1px 3px; }
+}
+@media (hover: hover) {
+  #settings-view :is(.picker-trigger,.action-btn,.winter-toggle,.money-input-wrap):hover { background: var(--ph-soft); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #settings-view :is(.appearance-value,.picker-trigger,.winter-switch), #settings-view .winter-switch::after { transition: none; }
+}

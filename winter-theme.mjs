@@ -4,6 +4,7 @@ const root = document.documentElement;
 const control = document.getElementById("winter-toggle");
 const panel = document.getElementById("winter-controls");
 const snow = document.getElementById("winter-snow");
+const scene = document.getElementById("winter-scene");
 const santa = document.querySelector(".winter-sleigh");
 const home = document.getElementById("home-view");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -35,7 +36,7 @@ function syncMotion() {
   root.toggleAttribute("data-winter-paused", document.hidden);
   // GIF playback cannot be paused with CSS. Use the existing still illustration
   // when motion is reduced, the app is hidden, or its calendar is not visible.
-  const animate = enabled && !reducedMotion.matches && !document.hidden && !home.hidden;
+  const animate = enabled && scene.getAttribute("aria-pressed") === "true" && !reducedMotion.matches && !document.hidden && !home.hidden;
   const source = animate ? "./winter-santa.gif" : "./winter-sleigh.svg";
   if (santa.getAttribute("src") !== source) santa.setAttribute("src", source);
 }
@@ -44,10 +45,16 @@ function applyPreference() {
   root.dataset.winter = enabled ? "on" : "off";
   control.setAttribute("aria-checked", String(enabled));
   snow.hidden = !enabled;
+  scene.setAttribute("aria-pressed","false");
   syncMotion();
 }
 
-// Twenty small transform-only particles cover the app, including its sheets.
+scene.addEventListener("click", () => {
+  scene.setAttribute("aria-pressed", String(scene.getAttribute("aria-pressed") !== "true"));
+  syncMotion();
+});
+
+// Keep the snow in the panorama, clear of shift controls and amounts.
 // The layer is decorative and never receives a tap, swipe or keyboard focus.
 const particles = document.createDocumentFragment();
 for (let index = 0; index < 20; index++) {

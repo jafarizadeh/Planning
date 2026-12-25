@@ -1,4 +1,4 @@
-// Monthly history stays intact when the separate cumulative-total card is removed.
+// Monthly history has its own tab. Selecting a month must reopen the matching calendar.
 const puppeteer=require(process.env.PUPPETEER_MODULE||'puppeteer');
 const assert=require('node:assert/strict');
 const URL=process.env.PLANNING_TEST_URL||'http://127.0.0.1:48628/';
@@ -23,24 +23,52 @@ const euro=s=>Number(s.replace(/\s/g,'').replace('€','').replace(',','.'));
   const tap=async selector=>{await page.$eval(selector,e=>e.scrollIntoView({block:'center'}));await page.click(selector);};
   const archive=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('shift-planner-archive-v2')));
   const salary=async()=>euro(await page.$eval('#salary-total',e=>e.textContent));
+  const visible=selector=>page.$eval(selector,e=>e.getClientRects().length>0);
   const assertHistory=async()=>{
+   if(!await visible('#history-view'))await tap('#nav-history');
+   assert.ok(await visible('#history-view'));
+   assert.equal(await visible('#home-view'),false);
+   assert.equal(await page.$eval('#nav-history',e=>e.getAttribute('aria-current')),'page');
    assert.equal(await page.$('.alltime'),null);
    assert.equal(await page.$('#alltime-days'),null);
    assert.equal(await page.$('[data-text="allTime"]'),null);
    assert.equal(await page.$$eval('#history-months [data-period]',items=>items.length),2);
-   assert.ok(await page.$eval('.history-section',e=>e.getClientRects().length>0));
+  };
+  const selectMonth=async(period,month,amount)=>{
+   await tap('#history-months [data-period="'+period+'"]');
+   assert.ok(await visible('#home-view'));
+   assert.equal(await visible('#history-view'),false);
+   assert.equal(await page.$eval('#calendar-month',e=>e.textContent.trim().toLowerCase()),month);
+   assert.equal(await page.$eval('#calendar-year',e=>e.textContent.trim()),'2026');
+   assert.equal(await salary(),amount);
   };
   await page.goto(URL,{waitUntil:'networkidle0'});
   await page.waitForFunction(()=>document.documentElement.dataset.archiveReady==='true');
-  await assertHistory();
-  assert.equal(await page.$eval('#history-heading',e=>e.textContent),'Historique travail et salaire');
-  assert.equal(await page.$eval('body',e=>e.innerText.includes('Total depuis le début')),false);
+  assert.equal(await visible('#history-view'),false);
   assert.equal(await salary(),40);
+  await assertHistory();
+  assert.equal(await page.$eval('#history-heading',e=>e.textContent),'Historique');
+  assert.equal(await page.$eval('#history-title',e=>e.textContent),'Historique travail et salaire');
+  assert.equal(await page.$eval('body',e=>e.innerText.includes('Total depuis le début')),false);
   const initial=await archive();
   assert.equal(initial.records['2026-09-10'].morning,'work');
   assert.equal(initial.monthlyPolicies['2026-09'].shiftRate,52);
-  await tap('#history-months [data-period="2026-09"]');assert.equal(await salary(),52);
-  await tap('#history-months [data-period="2026-10"]');assert.equal(await salary(),40);
+  await selectMonth('2026-09','septembre',52);
+  assert.equal(await page.$eval('#finance-period',e=>e.textContent),'Salaire de septembre');
+  await assertHistory();
+  await selectMonth('2026-10','octobre',40);
+  // Opening the chooser is read-only. Only picking a month changes the displayed payroll.
+  await tap('#month-label');
+  assert.ok(await visible('#month-picker[open]'));
+  assert.equal(await page.$$eval('#picker-months button',items=>items.length),12);
+  assert.equal(await page.$eval('#picker-months [aria-pressed="true"]',e=>e.textContent),'octobre');
+  await tap('#year-prev');
+  assert.equal(await page.$eval('#picker-year',e=>e.textContent),'2025');
+  await tap('#month-close');assert.equal(await salary(),40);
+  await tap('#month-label');await tap('#picker-months button:nth-child(9)');
+  assert.equal(await visible('#month-picker'),false);
+  assert.equal(await salary(),52);
+  await tap('#next-month');assert.equal(await salary(),40);
   await tap('#calendar-grid [data-date="2026-10-05"]');
   await page.click('#sheet-root [data-shift="evening"][data-state="work"]');
   assert.equal(await salary(),80);
@@ -52,8 +80,8 @@ const euro=s=>Number(s.replace(/\s/g,'').replace('€','').replace(',','.'));
    await page.click('#nav-home');
    for(const width of [320,375,430]){
     await page.setViewport({width,height:812,deviceScaleFactor:2,isMobile:true,hasTouch:true});
-    await page.$eval('#history-heading',e=>e.scrollIntoView({block:'center'}));
     await assertHistory();
+    await page.$eval('#history-heading',e=>e.scrollIntoView({block:'center'}));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(width===375)await page.screenshot({path:OUT+'/planning-monthly-history-'+theme+'.png',fullPage:false});
    }
@@ -67,10 +95,10 @@ const euro=s=>Number(s.replace(/\s/g,'').replace('€','').replace(',','.'));
   assert.deepEqual(exported.monthlyPolicies,after.monthlyPolicies);
   await page.evaluate(()=>navigator.serviceWorker.ready);
   await page.reload({waitUntil:'networkidle0'});await page.waitForFunction(()=>document.documentElement.dataset.archiveReady==='true');
-  await assertHistory();assert.equal(await salary(),80);
+  assert.equal(await salary(),80);await assertHistory();
   await page.setOfflineMode(true);await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.dataset.archiveReady==='true');
-  await assertHistory();assert.equal(await salary(),80);
+  assert.equal(await salary(),80);await assertHistory();
   assert.deepEqual(errors,[]);
   console.log('PASS: no cumulative-total card; monthly history retained/clickable; live shift totals; no data or monthly-policy loss; 3 phone widths x 2 themes; reload/backup/offline.');
  }finally{await browser.close();}

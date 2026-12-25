@@ -7,6 +7,8 @@ import {
   effectiveTiming, resetTiming, sanitizeDefaultTimes, validDefaultSchedule
 } from "./core.mjs";
 import { loadArchiveFromDb, saveArchiveToDb, requestDurableStorage, waitForArchiveWrites } from "./archive-db.mjs";
+import { labels, icon, setupArtwork } from "./interface.mjs";
+import { applyTheme, setupPalettes } from "./palettes.mjs";
 import { setupPickers } from "./ios-picker-v14.mjs";
 import { extraTranslations } from "./translations-extra.mjs";
 import { hourlyTranslations } from "./hourly-translations.mjs";
@@ -98,7 +100,7 @@ const translations = {
     calendarHeading:"Planning des shifts",tapHintShort:"Touchez un jour",amShort:"M",pmShort:"S",
     worked:"Travaillé",didNotWork:"Non travaillé",notRecorded:"Non renseigné",
     tip:"Touchez une date pour saisir ou modifier chaque créneau.",allTime:"Total depuis le début",
-    settingsTitle:"Paramètres",settingsDescription:"Personnalisez votre planning.",
+    settingsTitle:"Réglages",settingsDescription:"Personnalisez votre planning.",
     display:"Affichage du calendrier",languageLabel:"Langue",weekStarts:"Premier jour de la semaine",
     monday:"Lundi",saturday:"Samedi",sunday:"Dimanche",shiftNames:"Nom des créneaux",
     morningLabel:"Matin",eveningLabel:"Soir",morning:"Matin",evening:"Soir",
@@ -106,7 +108,7 @@ const translations = {
     dataHeading:"Données et sauvegarde",exportData:"Télécharger une sauvegarde",
     importData:"Restaurer une sauvegarde",deleteRecords:"Supprimer tous les enregistrements",
     privacy:"Les données sont stockées uniquement dans ce navigateur sur cet appareil. Pensez à faire une sauvegarde.",
-    calendarTab:"Calendrier",settingsTab:"Paramètres",halfDayRule:"Un créneau = ½ journée",
+    calendarTab:"Calendrier",settingsTab:"Réglages",halfDayRule:"Un créneau = ½ journée",
     shiftsCount:"créneaux travaillés, tous mois confondus",dateHeading:"Saisir les créneaux",
     editDay:"Choisissez le statut de chaque créneau",saveDay:"Fermer",saved:"Enregistré",
     settingsSaved:"Paramètres enregistrés",resetConfirm:"Supprimer tous les créneaux enregistrés ? Cette action est irréversible.",
@@ -118,7 +120,7 @@ const translations = {
     envelopeTitle:"Enveloppe",envelopeExtra:"EXCÉDENT",
     envelopeLocked:"Enveloppe bloquée",envelopeTap:"Touchez pour ouvrir",
     envelopeClose:"Touchez pour refermer",financeSettings:"Paramètres de rémunération",
-    rateLabel:"Taux par créneau",capLabel:"Plafond fiche de paie",
+    rateLabel:"Montant par shift",capLabel:"Plafond de la fiche de paie",
     financeSettingsNote:"Le taux et le plafond concernent le mois sélectionné. Les anciens mois conservent leurs valeurs.",
     historyTitle:"Historique travail et salaire",historySubtitle:"Tous les mois enregistrés",historyEmpty:"Aucun créneau enregistré",
     historyNotice:"Le taux et le calcul sont conservés par mois. Exportez régulièrement une sauvegarde pour protéger l'historique.",
@@ -163,7 +165,10 @@ function readJSON(key, fallback) {
 const rawSnapshot = readJSON(ARCHIVE_KEY,null) || readJSON(ARCHIVE_FALLBACK_KEY,null);
 const localSnapshot = [2,3,4,5].includes(rawSnapshot?.schemaVersion) ? rawSnapshot : null;
 let records = sanitizeRecords(localSnapshot ? localSnapshot.records : readJSON(DATA_KEY, {}));
-let settings = sanitizeSettings(localSnapshot ? localSnapshot.settings : readJSON(SETTINGS_KEY, DEFAULT_SETTINGS));
+// Keep the legacy default for old records that never had explicit settings.
+const firstRun = !localSnapshot && readJSON(DATA_KEY,null) === null;
+const initialSettings = firstRun ? {...DEFAULT_SETTINGS,theme:"dark"} : DEFAULT_SETTINGS;
+let settings = sanitizeSettings(localSnapshot ? localSnapshot.settings : readJSON(SETTINGS_KEY, initialSettings));
 let monthlyPolicies = sanitizeMonthlyPolicies(localSnapshot?.monthlyPolicies);
 let audit = sanitizeAudit(localSnapshot?.audit);
 let lastSavedAt = Number(localSnapshot?.savedAt) || 0;
@@ -196,10 +201,17 @@ let envelopeOpen = false;
 let toastTimer = null;
 
 function t(key) { return translations[settings.language]?.[key] || translations.en[key] || key; }
-function applyTheme(theme) {
-  const next = theme === "dark" ? "dark" : "light";
-  document.documentElement.dataset.theme = next;
-  document.querySelector('meta[name="theme-color"]').content = next === "dark" ? "#101419" : "#f5f6f8";
+function ui(key) {
+  const aliases={shifts:"entryTitle",full:"entryBothWork",restDay:"entryBothOff"};
+  return labels[settings.language]?.[key] || t(aliases[key] || key);
+}
+function workedLabel(days) {
+  const copy=labels[settings.language];
+  const singular = settings.language==="fr" ? days<=1 : days===1;
+  return singular && copy.workedDay ? copy.workedDay : copy.workedDays;
+}
+function monthName(y,m) {
+  return new Intl.DateTimeFormat(locales[settings.language],{month:"long"}).format(new Date(y,m,15,12));
 }
 function formatToday() {
   return new Intl.DateTimeFormat(locales[settings.language],{
@@ -463,23 +475,27 @@ function renderTranslations(preserveDrafts=false) {
   document.documentElement.lang = settings.language;
   document.documentElement.dir = languageDirection(settings.language);
   applyTheme(settings.theme);
+  translatePalettes(settings.language);
   const todayButton = $("go-today");
-  todayButton.textContent = formatToday();
-  todayButton.setAttribute("aria-label", t("today"));
-  todayButton.title = t("today");
+  todayButton.setAttribute("aria-label", t("today")+" · "+ui("shifts"));
+  todayButton.title = formatToday();
   const selectedTheme = document.querySelector('input[name="theme"][value="' + settings.theme + '"]');
   if(selectedTheme) selectedTheme.checked = true;
   document.title = "Planning";
   for(const el of document.querySelectorAll("[data-text]")){
     el.textContent = t(el.dataset.text);
   }
+  for(const node of document.querySelectorAll("[data-ui]"))node.textContent=ui(node.dataset.ui);
+  $("month-close").setAttribute("aria-label",t("entryClose"));
+  $("year-prev").setAttribute("aria-label",ui("prevYear"));
+  $("year-next").setAttribute("aria-label",ui("nextYear"));
   $("previous-month").setAttribute("aria-label",t("prevMonth"));
   $("next-month").setAttribute("aria-label",t("nextMonth"));
   $("home-view").setAttribute("aria-label",t("calendarTab"));
   $("settings-view").setAttribute("aria-label",t("settingsTitle"));
   document.querySelector(".salary-strip").setAttribute("aria-label",t("totalLabel"));
   document.querySelector(".appearance-segment").setAttribute("aria-label",t("themeLabel"));
-  document.querySelector(".bottom-nav").setAttribute("aria-label",t("calendarTab")+" · "+t("settingsTab"));
+  document.querySelector(".ph-nav").setAttribute("aria-label",[t("calendarTab"),ui("history"),t("settingsTab")].join(" · "));
   $("language-select").value = settings.language;
   $("weekstart-select").value = String(settings.weekStart);
   pickerControls.refresh();
@@ -489,9 +505,9 @@ function renderTranslations(preserveDrafts=false) {
   renderSettingsAutosaveStatus();
   pwaUpdater?.refreshCopy();
 }
-function ledMarkup(status) {
-  const symbol = status === "work" ? "✓" : status === "off" ? "×" : "";
-  return '<span aria-hidden="true" class="led ' + status + '">' + symbol + '</span>';
+function ledMarkup(status,evening=false) {
+  const state=status==="work"?" ph-working":status==="unset"?" ph-unset":"";
+  return '<span aria-hidden="true" class="ph-dot'+state+(evening?" ph-pm":"")+'"></span>';
 }
 function renderPayroll(stats) {
   const pay = calculatePayroll(records,year,month,selectedPolicy(),getTimeAnalysis());
@@ -505,13 +521,23 @@ function renderPayroll(stats) {
   // A single payment needs only the Total strip: no duplicate payslip or envelope.
   document.querySelector(".finance-grid").hidden=!split;
   document.querySelector(".payslip-card").hidden=!split;
-  document.querySelector(".payslip-footer").hidden=!split;
+  if(!split)$("payslip-card").setAttribute("aria-expanded","false");
+  $("payslip-details").hidden=$("payslip-card").getAttribute("aria-expanded")!=="true";
   $("envelope-card").hidden=!split;
-  document.querySelector('[data-text="payBreakdown"]').textContent=t(split?"payBreakdown":"financeSettings");
   const available=split&&pay.envelopeCents>0;
   if (!available) envelopeOpen = false;
-  $("finance-period").textContent = monthLocale();
-  $("salary-total").textContent = euro(pay.totalCents);
+  const name=monthName(year,month);
+  $("finance-period").textContent = settings.language==="fr" ?
+    "Salaire "+(/^[ao]/.test(name)?"d’":"de ")+name : t("salaryTotal")+" · "+name;
+  $("worked-label").textContent=workedLabel(stats.halfDays);
+  const total=euro(pay.totalCents);
+  $("salary-total").classList.toggle("long-amount",pay.totalCents>=10000000);
+  $("payslip-card").classList.toggle("long-amount",pay.payslipCents>=1000000);
+  $("envelope-card").classList.toggle("long-amount",pay.envelopeCents>=1000000 && envelopeOpen);
+  // euro() ends with the decimal separator, two digits, a space and the euro symbol.
+  const decimals=document.createElement("span");
+  decimals.textContent=total.slice(-5);
+  $("salary-total").replaceChildren(total.slice(0,-5),decimals);
   $("payslip-amount").textContent = euro(pay.payslipCents);
   $("payslip-cap").textContent = split?euro(pay.capCents):"";
   $("payslip-meter-fill").style.width = pay.progressPercent + "%";
@@ -529,7 +555,11 @@ function renderPayroll(stats) {
   card.setAttribute("aria-expanded", String(available && envelopeOpen));
   const message = !available ? t("envelopeLocked") :
     envelopeOpen ? t("envelopeClose") : t("envelopeTap");
-  $("envelope-caption").textContent = message;
+  $("envelope-action").hidden=envelopeOpen;
+  $("envelope-action").querySelector("[data-icon]").hidden=!available;
+  $("envelope-caption").textContent=ui(available?"show":"unavailable");
+  card.querySelector(".env-letter").hidden=!envelopeOpen;
+  $("mail-icon").innerHTML=icon(envelopeOpen?"mailOpen":"mail");
   card.setAttribute("aria-label", t("envelopeTitle") + " — " + (available && envelopeOpen ? euro(pay.envelopeCents) + " — " : "") + message);
 }
 function renderHistory() {
@@ -539,33 +569,45 @@ function renderHistory() {
     root.innerHTML='<div class="history-empty">'+t("historyEmpty")+'</div>';
     return;
   }
-  root.innerHTML=entries.map(entry=>{
-    const stamp=new Intl.DateTimeFormat(locales[settings.language],{month:"long",year:"numeric"})
-      .format(new Date(entry.year,entry.month-1,15));
-    const details=[num(entry.stats.halfDays)+" "+t("daysUnit"),
-      entry.pay.mode==="hourly"?durationText(entry.pay.minutes):"",
-      entry.pay.paymentMode!=="single"?t("payslipTitle")+" "+euro(entry.pay.payslipCents):"",
-      entry.pay.paymentMode!=="single"?t("envelopeTitle")+" "+euro(entry.pay.envelopeCents):"",
-      entry.pay.pendingShifts?t("pendingPay").replace("{count}",num(entry.pay.pendingShifts)):""
-    ].filter(Boolean).join(" · ");
-    return '<button type="button" class="history-month '+
-      (entry.key===periodKey(year,month)?"is-current":"")+
-      '" data-period="'+entry.key+'"><span class="history-month-main">'+
-      '<strong class="history-month-title">'+escapeHTML(stamp)+'</strong>'+
-      '<span class="history-month-details">'+escapeHTML(details)+'</span></span>'+
-      '<strong class="history-month-total money" dir="ltr">'+euro(entry.pay.totalCents)+
-      '</strong></button>';
-  }).join("");
+  let groupYear;
+  const rows=[];
+  for(const {year:y,month:m,stats,pay,key} of entries) {
+    if(y!==groupYear) {
+      if(groupYear)rows.push("</div>");
+      groupYear=y;
+      rows.push('<h3 class="ph-sub">'+y+'</h3><div class="ph-group">');
+    }
+    const detail=[];
+    if(pay.mode==="hourly")detail.push('<span>'+durationText(pay.minutes)+'</span>');
+    if(pay.paymentMode!=="single") {
+      for(const [title,amount] of [["payslipTitle",pay.payslipCents],["envelopeTitle",pay.envelopeCents]]){
+        detail.push('<span>'+escapeHTML(t(title))+' <b dir="ltr">'+euro(amount)+'</b></span>');
+      }
+    }
+    if(pay.pendingShifts)detail.push('<span>'+escapeHTML(t("pendingPay").replace("{count}",num(pay.pendingShifts)))+'</span>');
+    rows.push(`<button type="button" class="history-month ph-row" data-period="${key}">
+      <span class="history-month-main"><strong class="history-month-title">${escapeHTML(monthName(y,m-1))}</strong>
+      <small>${num(stats.halfDays)} ${workedLabel(stats.halfDays)}</small></span>
+      <strong class="history-month-total ph-historyval money" dir="ltr">${euro(pay.totalCents)}</strong>
+      ${icon("right")}<span class="history-month-details ph-detail">${detail.join(" ")}</span></button>`);
+  }
+  root.innerHTML=rows.join("")+"</div>";
 }
 function renderCalendar() {
   const stats = monthStats(records,year,month);
-  $("month-label").textContent = monthLocale();
+  $("calendar-month").textContent=monthName(year,month);
+  $("calendar-year").textContent=String(year);
+  $("month-label").setAttribute("aria-label",ui("chooseMonth")+" · "+monthLocale());
+  $("previous-month").disabled=year===1900 && month===0;
+  $("next-month").disabled=year===2200 && month===11;
+  $("payslip-card").setAttribute("aria-expanded","false");
   $("month-days").textContent = num(stats.halfDays);
   renderPayroll(stats);
   renderHistory();
   const order = Array.from({length:7},(_,i)=>(settings.weekStart+i)%7);
+  const names=settings.language==="fr"?["DIM","LUN","MAR","MER","JEU","VEN","SAM"]:weekdays[settings.language];
   $("weekdays").innerHTML = order.map(day=>
-    '<span class="weekday">' + weekdays[settings.language][day] + '</span>'
+    '<span class="weekday">' + names[day] + '</span>'
   ).join("");
   const todayKey = dateKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
   $("calendar-grid").innerHTML = calendarCells(year,month,settings.weekStart).map(day=>{
@@ -575,13 +617,13 @@ function renderCalendar() {
     const title = dateLocale(day.key) + " — " + shiftName("morning") + ": " +
       t(am==="work"?"worked":am==="off"?"didNotWork":"notRecorded") + " — " +
       shiftName("evening") + ": " + t(pm==="work"?"worked":pm==="off"?"didNotWork":"notRecorded");
-    const classNames = "day" + (day.key === todayKey ? " is-today" : "") +
+    const classNames = "day ph-date" + (day.key === todayKey ? " is-today" : "") +
       (day.key === chosenDate ? " is-selected" : "");
-    return '<button type="button" class="' + classNames + '" data-date="' + day.key +
+    return '<button type="button" aria-haspopup="dialog" class="' + classNames + '" data-date="' + day.key +
       '"' + (day.key===todayKey ? ' aria-current="date"' : '') +
       ' aria-label="' + escapeHTML(title) + '"><span class="day-num">' +
-      num(day.day) + '</span><span class="leds">' + ledMarkup(am) +
-      ledMarkup(pm) + '</span></button>';
+      num(day.day) + '</span><span class="leds ph-pair">' + ledMarkup(am) +
+      ledMarkup(pm,true) + '</span></button>';
   }).join("");
   decorateCalendarTimes();
 }
@@ -600,7 +642,7 @@ function refreshCurrentDay() {
     todayCell.classList.add("is-today");
     todayCell.setAttribute("aria-current","date");
   }
-  $("go-today").textContent=formatToday();
+  $("go-today").title=formatToday();
 }
 function scheduleCurrentDayRefresh() {
   const now=new Date();
@@ -617,19 +659,17 @@ window.addEventListener("pageshow",refreshCurrentDay);
 scheduleCurrentDayRefresh();
 function showPage(nextPage) {
   if(page==="settings"&&nextPage!=="settings")flushSettingsFields({discardInvalid:true});
-  page = nextPage;
-  $("home-view").hidden = page !== "home";
-  $("settings-view").hidden = page !== "settings";
-  $("nav-home").classList.toggle("active",page==="home");
-  $("nav-settings").classList.toggle("active",page==="settings");
-  if(page==="home") {
-    $("nav-home").setAttribute("aria-current","page");
-    $("nav-settings").removeAttribute("aria-current");
-  } else {
-    $("nav-settings").setAttribute("aria-current","page");
-    $("nav-home").removeAttribute("aria-current");
+  if(page!==nextPage && envelopeOpen){
+    envelopeOpen=false;
+    renderPayroll(monthStats(records,year,month));
   }
-  $("go-today").hidden = page==="settings";
+  page = nextPage;
+  for(const view of ["home","history","settings"]){
+    $(view+"-view").hidden = page!==view;
+    const nav=$("nav-"+view);
+    if(page===view)nav.setAttribute("aria-current","page");
+    else nav.removeAttribute("aria-current");
+  }
   if(page!=="settings") applyTheme(settings.theme);
   if(page==="settings"){
     fillPaySettings();
@@ -637,14 +677,19 @@ function showPage(nextPage) {
   $("app").scrollTop = 0;
   window.scrollTo({top:0,behavior:"instant"});
 }
+const STATUS_MARKS = {
+  work: '<path d="m5 12 4 4L19 6"/>',
+  off: '<path d="M5 12h14"/>',
+  unset: '<circle cx="12" cy="12" r="9" stroke-dasharray="3.1 4"/>'
+};
 function stateChoice(key,shift,value) {
-  const status = getStatus(records,key,shift);
-  const label = value==="work"?"worked":value==="off"?"didNotWork":"notRecorded";
-  return '<button type="button" class="state-btn quick-state-btn '+(status===value?"selected":"")+
-    '" data-action="set-shift" data-date="'+key+'" data-shift="'+shift+'" data-state="'+value+
-    '" role="radio" aria-checked="'+(status===value)+'" aria-label="'+
-    escapeHTML(shiftName(shift)+" — "+t(label))+'">'+ledMarkup(value)+
-    '<span>'+escapeHTML(t(label))+'</span></button>';
+  const label=value==="work"?t("worked"):ui(value);
+  return '<button type="button" class="state-btn quick-state-btn" data-action="set-shift" '+
+    'data-date="'+key+'" data-shift="'+shift+'" data-state="'+value+'" role="radio" '+
+    'aria-label="'+escapeHTML(shiftName(shift)+" — "+label)+'">'+
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+STATUS_MARKS[value]+'</svg>'+
+    '<span>'+escapeHTML(label)+'</span></button>';
 }
 // User-selected Tabler SVGs. Keep the paths identical to the appearance controls.
 const SHIFT_ICONS=Object.freeze({
@@ -666,31 +711,40 @@ function renderSheet() {
   document.body.style.overflow=chosenDate?"hidden":"";
   if(!chosenDate){root.replaceChildren();return;}
   clearTimeout(toastTimer);$("toast").classList.remove("visible");
-  const arrowLeft='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>';
-  const arrowRight='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>';
-  root.innerHTML='<div class="sheet-overlay quick-overlay" id="sheet-overlay">'+
-    '<section class="sheet quick-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-heading" tabindex="-1">'+
-    '<div class="sheet-handle"></div>'+
-    '<div class="quick-sheet-top"><div class="quick-title-stack"><span class="quick-eyebrow">SHIFT PLANNER</span>'+
-    '<h2 id="sheet-heading">'+escapeHTML(t("entryTitle"))+'</h2></div>'+
-    '<button class="sheet-close quick-close" type="button" data-action="close-sheet" aria-label="'+
-    escapeHTML(t("entryClose"))+'">×</button></div>'+
-    '<div class="quick-date-bar">'+
-    '<button type="button" class="quick-day-arrow quick-prev" data-action="previous-day" aria-label="'+
-    escapeHTML(t("entryPrevDay"))+'">'+arrowLeft+'</button>'+
-    '<div class="quick-date-center"><strong id="quick-day-number"></strong>'+
-    '<span class="quick-date-words"><b id="quick-day-weekday"></b><small id="quick-day-month"></small></span></div>'+
-    '<button type="button" class="quick-day-arrow quick-next" data-action="next-day" aria-label="'+
-    escapeHTML(t("entryNextDay"))+'">'+arrowRight+'</button></div>'+
-    '<div class="quick-editor-list">'+
-    shiftEditor(chosenDate,"morning")+shiftEditor(chosenDate,"evening")+
-    '</div><div id="time-day-summary" class="time-day-summary" hidden></div><div class="quick-presets">'+
-    '<button type="button" class="quick-preset quick-preset-work" data-action="set-day" data-state="work">'+
-    '<span aria-hidden="true">✓✓</span>'+escapeHTML(t("entryBothWork"))+'</button>'+
-    '<button type="button" class="quick-preset quick-preset-off" data-action="set-day" data-state="off">'+
-    '<span aria-hidden="true">××</span>'+escapeHTML(t("entryBothOff"))+'</button>'+
-    '</div><div class="quick-save-note"><span class="quick-save-dot" aria-hidden="true"></span>'+
-    escapeHTML(t("entryAutoSaved"))+'</div></section></div>';
+  const mark=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+  root.innerHTML=`<div class="sheet-overlay quick-overlay" id="sheet-overlay">
+    <section class="sheet quick-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-heading" aria-describedby="shift-save-info" tabindex="-1">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="quick-sheet-top">
+        <h2 id="sheet-heading">${escapeHTML(ui("shifts"))}</h2>
+        <button class="sheet-close quick-close" type="button" data-action="close-sheet" aria-label="${escapeHTML(t("entryClose"))}">
+          ${mark("M6 6l12 12M18 6 6 18")}
+        </button>
+      </div>
+      <div class="quick-date-bar">
+        <button type="button" class="quick-day-arrow quick-prev" data-action="previous-day" aria-label="${escapeHTML(t("entryPrevDay"))}">
+          ${mark("m15 6-6 6 6 6")}
+        </button>
+        <time class="quick-date-center" aria-live="polite"></time>
+        <button type="button" class="quick-day-arrow quick-next" data-action="next-day" aria-label="${escapeHTML(t("entryNextDay"))}">
+          ${mark("m9 6 6 6-6 6")}
+        </button>
+      </div>
+      <div class="quick-editor-list">${SHIFTS.map(shift=>shiftEditor(chosenDate,shift)).join("")}</div>
+      <div id="time-day-summary" class="time-day-summary" hidden></div>
+      <div class="quick-presets">
+        <button type="button" class="quick-preset quick-preset-work" data-action="set-day" data-state="work">${escapeHTML(ui("full"))}</button>
+        <button type="button" class="quick-preset quick-preset-off" data-action="set-day" data-state="off">${escapeHTML(ui("restDay"))}</button>
+      </div>
+      <div class="quick-pay" aria-live="polite" aria-atomic="true">
+        <span>${escapeHTML(ui("day"))} : <bdi dir="ltr" id="shift-day-pay"></bdi></span>
+        <span aria-hidden="true">·</span>
+        <span>${escapeHTML(ui("month"))} : <bdi dir="ltr" id="shift-month-pay"></bdi></span>
+      </div>
+      <span id="shift-save-info" hidden>${escapeHTML(t("entryAutoSaved"))}</span>
+    </section>
+  </div>`;
   updateSheetControls();
 }
 function updateSheetControls() {
@@ -700,19 +754,20 @@ function updateSheetControls() {
   const [y,m,d]=chosenDate.split("-").map(Number);
   const date=new Date(y,m-1,d,12);
   const locale=locales[settings.language];
-  root.querySelector("#quick-day-number").textContent=num(d);
-  root.querySelector("#quick-day-weekday").textContent=
-    new Intl.DateTimeFormat(locale,{weekday:"long"}).format(date);
-  root.querySelector("#quick-day-month").textContent=
-    new Intl.DateTimeFormat(locale,{month:"long",year:"numeric"}).format(date);
+  const heading=root.querySelector(".quick-date-center");
+  const label=new Intl.DateTimeFormat(locale,{
+    weekday:"long",day:"numeric",month:"long",year:y===new Date().getFullYear()?undefined:"numeric"
+  }).format(date);
+  heading.dateTime=chosenDate;
+  heading.textContent=label.charAt(0).toLocaleUpperCase(locale)+label.slice(1);
+  root.querySelector(".quick-prev").disabled=chosenDate==="1900-01-01";
+  root.querySelector(".quick-next").disabled=chosenDate==="2200-12-31";
   for(const button of root.querySelectorAll('[data-action="set-shift"]')){
     const shift=button.dataset.shift;
     const selected=getStatus(records,chosenDate,shift)===button.dataset.state;
     button.dataset.date=chosenDate;
     button.classList.toggle("selected",selected);
     button.setAttribute("aria-checked",String(selected));
-    button.setAttribute("aria-label",shiftName(shift)+" — "+
-      t(button.dataset.state==="work"?"worked":button.dataset.state==="off"?"didNotWork":"notRecorded"));
   }
   for(const button of root.querySelectorAll('[data-action="set-day"]')){
     const state=button.dataset.state;
@@ -721,6 +776,12 @@ function updateSheetControls() {
     button.setAttribute("aria-pressed",String(selected));
   }
   updateTimeControls();
+
+  // Share the complete overlap analysis, including overnight shifts from adjacent days.
+  const policy=selectedPolicy(), analysis=getTimeAnalysis();
+  const dayRecords=records[chosenDate]?{[chosenDate]:records[chosenDate]}:{};
+  $("shift-day-pay").textContent=euro(calculatePayroll(dayRecords,y,m-1,policy,analysis).totalCents);
+  $("shift-month-pay").textContent=euro(calculatePayroll(records,y,m-1,policy,analysis).totalCents);
 }
 function updateCalendarDay(key) {
   const cell=$("calendar-grid").querySelector('[data-date="'+key+'"]');
@@ -731,7 +792,7 @@ function updateCalendarDay(key) {
   cell.setAttribute("aria-label",dateLocale(key)+" — "+shiftName("morning")+": "+describe("morning")+
     " — "+shiftName("evening")+": "+describe("evening"));
   const leds=cell.querySelector(".leds");
-  if(leds)leds.innerHTML=ledMarkup(am)+ledMarkup(pm);
+  if(leds)leds.innerHTML=ledMarkup(am)+ledMarkup(pm,true);
 }
 function refreshShiftSummary() {
   const monthly=monthStats(records,year,month);
@@ -803,35 +864,64 @@ function closeSheet() {
     previous.focus({preventScroll:true});
   }
 }
-function changeMonth(delta) {
-  envelopeOpen = false;
-  const newMonth = new Date(year,month+delta,15);
-  year = newMonth.getFullYear();
-  month = newMonth.getMonth();
+function visitMonth(y,m) {
+  if(y<1900||y>2200||m<0||m>11)return;
+  // Flush any pending settings for the old period before switching dates.
+  if(page!=="home")showPage("home");
+  year=y;
+  month=m;
+  envelopeOpen=false;
   renderCalendar();
 }
-$("previous-month").addEventListener("click",()=>changeMonth(-1));
-$("next-month").addEventListener("click",()=>changeMonth(1));
-$("go-today").addEventListener("click",()=>{
-  const now = new Date();
-  year = now.getFullYear();
-  month = now.getMonth();
-  envelopeOpen = false;
-  showPage("home");
-  renderCalendar();
-});
-$("nav-home").addEventListener("click",()=>showPage("home"));
-$("nav-settings").addEventListener("click",()=>showPage("settings"));
+function changeMonth(delta) {
+  const target=new Date(year,month+delta,15);
+  visitMonth(target.getFullYear(),target.getMonth());
+}
+let pickerYear=year;
+function renderMonthPicker(){
+  $("picker-year").textContent=String(pickerYear);
+  $("year-prev").disabled=pickerYear===1900;
+  $("year-next").disabled=pickerYear===2200;
+  $("picker-months").replaceChildren(...Array.from({length:12},(_,m)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.textContent=monthName(pickerYear,m);
+    button.setAttribute("aria-pressed",String(pickerYear===year && m===month));
+    button.onclick=()=>{
+      $("month-picker").close();
+      visitMonth(pickerYear,m);
+    };
+    return button;
+  }));
+}
+$("month-label").onclick=()=>{
+  pickerYear=year;
+  renderMonthPicker();
+  $("month-picker").showModal();
+};
+$("month-close").onclick=()=>$("month-picker").close();
+$("month-picker").onclick=event=>{if(event.target===$("month-picker"))$("month-picker").close();};
+$("year-prev").onclick=()=>{pickerYear--;renderMonthPicker();};
+$("year-next").onclick=()=>{pickerYear++;renderMonthPicker();};
+$("previous-month").onclick=()=>changeMonth(-1);
+$("next-month").onclick=()=>changeMonth(1);
+$("go-today").onclick=()=>{
+  const now=new Date();
+  visitMonth(now.getFullYear(),now.getMonth());
+  $("calendar-grid").querySelector('[aria-current="date"]')?.click();
+};
+for(const view of ["home","settings","history"])$("nav-"+view).onclick=()=>showPage(view);
 $("history-months").addEventListener("click",event=>{
   const button=event.target.closest("button[data-period]");
   if(!button)return;
-  const key=button.dataset.period;
-  const y=Number(key.slice(0,4)), m=Number(key.slice(5,7))-1;
-  if(!Number.isInteger(y)||!Number.isInteger(m)||m<0||m>11)return;
-  year=y;month=m;envelopeOpen=false;
-  renderCalendar();
-  $("finance-period").scrollIntoView({block:"start",behavior:"smooth"});
+  const [y,m]=button.dataset.period.split("-").map(Number);
+  if(Number.isInteger(y)&&Number.isInteger(m))visitMonth(y,m-1);
 });
+$("payslip-card").onclick=()=>{
+  const details=$("payslip-details");
+  details.hidden=!details.hidden;
+  $("payslip-card").setAttribute("aria-expanded",String(!details.hidden));
+};
 $("envelope-card").addEventListener("click",()=>{
   const card = $("envelope-card");
   if(calculatePayroll(records,year,month,selectedPolicy(),getTimeAnalysis()).envelopeCents <= 0){
@@ -1157,6 +1247,8 @@ window.addEventListener("storage",event=>{
   envelopeOpen=false;
   renderAll();
 });
+setupArtwork();
+const translatePalettes=setupPalettes();
 const timePicker=createTimePicker({getText:t});
 const pickerControls = setupPickers({getText:t,getLanguage:()=>settings.language});
 renderAll();
@@ -1165,7 +1257,7 @@ void initializeArchive();
 // No data reset/migration is done by the updater: it only changes public assets.
 async function safelyReloadPwa(){
  if(document.documentElement.dataset.archiveReady!=="true"||
-    chosenDate||timePicker.isOpen()||pickerControls.isOpen())return false;
+    chosenDate||$("month-picker").open||timePicker.isOpen()||pickerControls.isOpen())return false;
  if(settingsFieldErrors.size)return false;
  if(pendingSettingsFields.size)flushSettingsFields();
  if(settingsFieldErrors.size||pendingSettingsFields.size)return false;

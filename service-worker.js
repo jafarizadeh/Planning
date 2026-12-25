@@ -1,6 +1,7 @@
 // This value is fingerprinted from all public assets during the release build.
 const CACHE_NAME = "planning-offline-v17-safe-updates";
-const ASSETS = ["./","./index.html","./styles.css","./theme-v13.css","./ios-picker-v14.css","./ios-picker-v14.mjs","./quick-shifts-v15.css","./app.mjs","./hourly-pay.css","./hourly-translations.mjs","./time-picker.mjs","./pwa-updater.mjs","./pwa-update-translations.mjs","./translations-extra.mjs","./language-config.mjs","./translations-asia.mjs","./core.mjs","./archive-db.mjs","./icon.svg","./favicon-v2.png","./apple-touch-icon-v2.png","./icon-192-v2.png","./icon-512-v2.png","./manifest.webmanifest","./winter-theme.css","./winter-theme.mjs","./winter-sleigh.svg","./winter-pines.svg","./winter-santa.gif"];
+const ASSETS = ["./","./index.html","./styles.css","./theme-v13.css","./ios-picker-v14.css","./ios-picker-v14.mjs","./quick-shifts-v15.css","./app.mjs","./hourly-pay.css","./hourly-translations.mjs","./time-picker.mjs","./pwa-updater.mjs","./pwa-update-translations.mjs","./translations-extra.mjs","./language-config.mjs","./translations-asia.mjs","./core.mjs","./archive-db.mjs","./icon.svg","./favicon-v2.png","./apple-touch-icon-v2.png","./icon-192-v2.png","./icon-512-v2.png","./manifest.webmanifest","./palettes.css","./palettes.mjs",
+ "./interface.mjs","./manrope.ttf","./manrope-OFL.txt","./planning.css","./settings-v3.css","./shift-v3.css","./winter-theme.css","./winter-theme.mjs","./winter-sleigh.svg","./winter-pines.svg","./winter-santa.gif"];
 self.addEventListener("install", event => {
   // The first install can activate immediately; later releases wait for user
   // consent so a calendar or salary edit is never unexpectedly interrupted.
@@ -29,10 +30,11 @@ self.addEventListener("fetch", event => {
       }
       return response;
     }).catch(async () => {
-      const cached = await caches.match(event.request);
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(event.request);
       if(cached) return cached;
       if(event.request.mode === "navigate") {
-        const fallback = await caches.match("./index.html");
+        const fallback = await cache.match("./index.html");
         if(fallback) return fallback;
       }
       return Response.error();

@@ -13,7 +13,7 @@
 .pay-duration-summary{font-size:11px;font-weight:650;text-align:end;line-height:1.5;color:var(--muted);margin:8px 3px 0}
 .pay-incomplete-notice{border:1px solid #e9cf9e;background:#fff8ea;color:#876021;border-radius:10px;padding:9px 11px;font-size:10.5px;font-weight:650;line-height:1.65;margin:9px 0 0}
 .day.has-time-warning{position:relative}
-.day.has-time-warning::before{content:"";position:absolute;width:13px;height:3px;border-radius:4px;background:#c89546;bottom:3px;left:50%;transform:translateX(-50%);pointer-events:none}
+.day.has-time-warning::after{content:"";position:absolute;width:13px;height:3px;border-radius:4px;background:#c89546;bottom:3px;left:50%;transform:translateX(-50%);pointer-events:none}
 .shift-time-section{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .time-range-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .time-value-button{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;min-height:47px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft);color:var(--ink);text-align:start;font:inherit;touch-action:manipulation;transition:background .12s,border-color .12s,transform .12s}

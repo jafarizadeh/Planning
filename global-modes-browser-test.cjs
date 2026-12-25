@@ -1,4 +1,4 @@
-// Regression: saved modes are global, the calendar key is absent, single pay has one total.
+// Regression: saved modes are global, the calendar has a compact status legend, single pay has one total.
 const puppeteer=require(process.env.PUPPETEER_MODULE||'puppeteer');
 const assert=require('node:assert/strict');
 const URL=process.env.PLANNING_TEST_URL||'http://127.0.0.1:48628/';
@@ -44,6 +44,12 @@ const euro=text=>Number(text.replace(/\s/g,'').replace('€','').replace(',','.'
   const visible=selector=>page.$eval(selector,e=>!!e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
   const tap=async selector=>{await page.$eval(selector,e=>e.scrollIntoView({block:'center'}));await page.click(selector);};
   const checked=async(name,value)=>assert.equal(await page.$eval('input[name="'+name+'"]:checked',e=>e.value),value);
+  const openTodayAndClose=async()=>{
+   await tap('#go-today');await wait(250);
+   assert.ok(await visible('.quick-sheet [data-action="set-shift"][data-date="2026-10-15"]'));
+   await page.click('.quick-close');assert.equal(await page.$('.quick-sheet'),null);
+   await page.evaluate(()=>window.scrollTo(0,0));
+  };
   const setModes=async(payMode,paymentMode)=>{
    await page.click('#nav-settings');
    for(const [name,value] of [['pay-mode',payMode],['payment-mode',paymentMode]])await tap('.pay-mode-option:has(input[name="'+name+'"][value="'+value+'"])');
@@ -71,8 +77,12 @@ const euro=text=>Number(text.replace(/\s/g,'').replace('€','').replace(',','.'
   assert.deepEqual((await archive()).records,original.records);
   assert.equal(await visible('.finance-grid'),false);assert.equal(await visible('.payslip-card'),false);
   assert.equal(await visible('#envelope-card'),false);assert.equal(await visible('.salary-strip'),true);
-  assert.equal(await page.$eval('.history-month[data-period="2026-10"] .history-month-details',e=>/Fiche de paie|Enveloppe/.test(e.textContent)),false);
-  assert.equal(euro(await page.$eval('.history-month[data-period="2026-10"] .history-month-total',e=>e.textContent)),795);
+  await page.click('#nav-history');
+  const october='#history-months [data-period="2026-10"]';
+  assert.ok(await visible(october));
+  assert.equal(await page.$eval(october,e=>/Fiche de paie|Enveloppe/.test(e.textContent)),false);
+  assert.equal(euro(await page.$eval(october+' .history-month-total',e=>e.textContent)),795);
+  await page.click('#nav-home');
   // Back/forward across recorded, unrecorded and year-boundary months cannot reset modes.
   await tap('#previous-month');assert.equal(await salary(),33);await inspectModes('hourly','single');
   await page.click('#nav-settings');assert.equal(await page.$eval('#hourly-rate-input',e=>Number(e.value)),11);await page.click('#nav-home');
@@ -85,7 +95,8 @@ const euro=text=>Number(text.replace(/\s/g,'').replace('€','').replace(',','.'
   await page.click('#sheet-root [data-action="set-shift"][data-shift="morning"][data-state="work"]');assert.equal(await salary(),40);
   await page.click('.quick-close');
   for(let i=0;i<5;i++)await tap('#previous-month');
-  assert.ok((await page.$eval('#month-label',e=>e.textContent)).includes('septembre'));
+  assert.equal(await page.$eval('#calendar-month',e=>e.textContent.trim().toLowerCase()),'septembre');
+  assert.equal(await page.$eval('#calendar-year',e=>e.textContent.trim()),'2026');
   // Switching in a HISTORICAL month persists globally, not just in that month's snapshot.
   const beforeHistoricalEdit=await archive();
   await setModes('shift','split');assert.equal(await salary(),52);
@@ -100,23 +111,23 @@ const euro=text=>Number(text.replace(/\s/g,'').replace('€','').replace(',','.'
   // Single payment also removes the duplicate card in the ordinary flat-shift mode.
   await setModes('shift','single');assert.equal(await salary(),800);assert.equal(await visible('.finance-grid'),false);
   await setModes('hourly','single');assert.equal(await salary(),795);
-  await page.$eval('#go-today',e=>e.click());await page.evaluate(()=>window.scrollTo(0,0));await wait(2800);
+  await openTodayAndClose();
   await page.screenshot({path:OUT+'/planning-v22-single-total.png',fullPage:false});
-  // All five languages, both themes and narrow-phone layout keep the key removed and one total.
+  // All five languages, both themes and narrow-phone layout keep the legend visible and one total.
   for(const lang of ['fr','en','de','es','fa']){
    await page.click('#nav-settings');await page.select('#language-select',lang);
    await page.$eval('input[name="theme"][value="dark"]',e=>{e.checked=true;e.dispatchEvent(new Event('change'));});
    await page.click('#nav-home');
    for(const width of [320,375,430]){
     await page.setViewport({width,height:812,deviceScaleFactor:2,isMobile:true,hasTouch:true});
-    assert.equal(await page.$('.shift-key'),null);assert.equal(await visible('.finance-grid'),false);
+    assert.ok(await visible('.ph-legend'));assert.equal(await visible('.finance-grid'),false);
     const size=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,width:innerWidth}));
     assert.ok(size.doc<=size.width,lang+' overflow at '+width);
     await tap('#next-month');await inspectModes('hourly','single');await tap('#previous-month');
    }
   }
   await page.setViewport({width:375,height:812,deviceScaleFactor:2,isMobile:true,hasTouch:true});
-  await page.$eval('#go-today',e=>e.click());await page.evaluate(()=>window.scrollTo(0,0));await wait(2800);
+  await openTodayAndClose();
   await page.screenshot({path:OUT+'/planning-v22-single-total-fa-dark.png',fullPage:false});
   // Reload, export/import normalization and offline navigation preserve both global switches.
   const before=await archive();await page.reload({waitUntil:'networkidle0'});await page.waitForFunction(()=>document.documentElement.dataset.archiveReady==='true');
@@ -132,6 +143,6 @@ const euro=text=>Number(text.replace(/\s/g,'').replace('€','').replace(',','.'
   assert.equal(await salary(),795);await inspectModes('hourly','single');
   assert.deepEqual((await archive()).records,before.records);assert.equal((await archive()).monthlyPolicies['2026-09'].hourlyRate,11);
   assert.deepEqual(errors,[]);
-  console.log('PASS v2.2: persistent global switches across past/current/future/new-year months; historical-month save; cancel; rates/times preserved; no calendar key; total-only single payment; 15 phone/language layouts; backup/reload/offline/IndexedDB recovery.');
+  console.log('PASS: persistent global switches across past/current/future/new-year months; historical-month save; cancel; rates/times preserved; calendar legend; total-only single payment; 15 phone/language layouts; backup/reload/offline/IndexedDB recovery.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error.stack||error);process.exitCode=1;});

@@ -1,0 +1,191 @@
+/* The day editor, time wheels and preference pickers share a bottom sheet. */
+#sheet-root .quick-overlay,
+#picker-root .picker-scrim,
+#time-picker-root .time-picker-overlay {
+  padding:0;
+  background:color-mix(in srgb,var(--ph-dark) 48%,transparent);
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
+}
+#sheet-root .quick-overlay { z-index:100; }
+#sheet-root .quick-sheet,
+#picker-root .picker-sheet,
+#time-picker-root .time-picker-sheet {
+  width:100%;
+  max-width:var(--ph-width,430px);
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
+  margin:0;
+  padding:12px var(--ph-pad) calc(22px + env(safe-area-inset-bottom,0px));
+  border:0;
+  border-radius:26px 26px 0 0;
+  background:var(--ph-surface);
+  color:var(--ph-ink);
+  box-shadow:0 -8px 32px var(--ph-shadow);
+  overscroll-behavior:contain;
+}
+#sheet-root .sheet-handle,
+#picker-root .picker-grabber,
+#time-picker-root .time-picker-grabber {
+  width:40px;
+  height:4px;
+  margin:0 auto 8px;
+  border-radius:8px;
+  background:var(--ph-fine);
+}
+#sheet-root .quick-sheet-top,
+#picker-root .picker-dialog-head,
+#time-picker-root .time-picker-heading { gap:8px; margin:0 0 9px; }
+#sheet-heading,
+#picker-dialog-title,
+#time-picker-title {
+  color:var(--ph-ink);
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:-.6px;
+  line-height:1.35;
+  margin:0;
+}
+#sheet-root :is(.quick-day-arrow,.quick-close),
+#picker-root .picker-dismiss,
+#time-picker-root .time-picker-close {
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  border-radius:12px;
+  color:var(--ph-ink);
+  background:transparent;
+}
+#sheet-root :is(.quick-day-arrow,.quick-close) svg,
+#picker-root .picker-dismiss svg { width:20px; height:20px; }
+#sheet-root :is(.quick-day-arrow,.quick-close):active,
+#picker-root .picker-dismiss:active,
+#time-picker-root .time-picker-close:active { background:var(--ph-soft); }
+#sheet-root .quick-day-arrow:disabled { opacity:.36; }
+:is(#sheet-root,#picker-root,#time-picker-root) :focus-visible { outline-color:var(--ph-brand); }
+
+/* Morning and evening always stay in the same order, independent of pay mode. */
+#sheet-root .quick-date-bar {
+  gap:4px;
+  border:0;
+  margin:0 0 20px;
+  min-height:44px;
+  padding:0;
+  background:var(--ph-tint);
+  border-radius:15px;
+}
+#sheet-root .quick-date-center { font-size:15px; font-weight:750; text-align:center; }
+#sheet-root .quick-editor-list { gap:19px; }
+#sheet-root .quick-shift-editor { min-width:0; background:transparent; color:var(--ph-ink); padding:0; border:0; }
+#sheet-root .quick-shift-label { color:inherit; margin-bottom:9px; }
+#sheet-root .quick-shift-label strong { font-size:15px; font-weight:800; }
+#sheet-root .quick-shift-icon { background:transparent; width:19px; height:19px; color:var(--ph-gold); }
+#sheet-root [data-editor-shift=evening] .quick-shift-icon { color:var(--ph-pm); }
+#sheet-root .quick-state-choice { gap:5px; background:var(--ph-soft); border-radius:15px; padding:4px; }
+#sheet-root .quick-state-btn {
+  padding:6px 3px;
+  min-height:44px;
+  gap:4px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  font-size:13px;
+  color:var(--ph-muted);
+  font-weight:650;
+}
+#sheet-root .quick-state-btn svg { width:15px; height:15px; flex:none; }
+#sheet-root .quick-state-btn.selected {
+  color:var(--ph-ink);
+  background:var(--ph-surface);
+  box-shadow:0 1px 5px var(--ph-shadow);
+  font-weight:800;
+}
+#sheet-root .quick-state-btn[data-state=work].selected { background:var(--ph-amwash); color:var(--ph-gold); }
+#sheet-root .quick-state-btn[data-shift=evening][data-state=work].selected { background:var(--ph-wash); color:var(--ph-brand); }
+#sheet-root .quick-presets { gap:8px; margin-top:24px; }
+#sheet-root .quick-preset {
+  background:var(--ph-wash);
+  border:0;
+  border-radius:14px;
+  color:var(--ph-brand);
+  font-weight:750;
+  font-size:13px;
+  min-height:44px;
+  min-width:0;
+  overflow-wrap:anywhere;
+  padding:6px;
+}
+#sheet-root .quick-preset-off { color:var(--ph-ink); background:var(--ph-soft); }
+#sheet-root .quick-pay {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:4px 8px;
+  margin:15px auto 0;
+  color:var(--ph-muted);
+  font-size:12px;
+  font-weight:650;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+#sheet-root .quick-pay bdi { white-space:nowrap; }
+
+/* Hourly shifts keep the existing custom times, reset action and conflict messages. */
+#sheet-root .is-hourly .quick-date-bar,
+#sheet-root .is-hourly .quick-shift-label { margin-bottom:8px; }
+#sheet-root .is-hourly .quick-editor-list { gap:12px; }
+#sheet-root .is-hourly .quick-presets { margin-top:12px; }
+#sheet-root .shift-time-section { border:0; margin-top:8px; padding:0; }
+#sheet-root .time-value-button {
+  background:var(--ph-tint);
+  border-color:var(--ph-fine);
+  color:var(--ph-ink);
+  gap:5px;
+  padding:8px;
+  min-height:46px;
+}
+#sheet-root .time-value-button strong { color:var(--ph-brand); }
+#sheet-root .time-value-button:not(.has-value) strong { color:var(--ph-muted); }
+#sheet-root .time-value-label { color:var(--ph-muted); font-size:11px; overflow-wrap:anywhere; }
+#sheet-root .time-range-status,
+#sheet-root .time-source-label { color:var(--ph-muted); font-size:11px; }
+#sheet-root .time-range-status.is-warning { color:var(--ph-gold); font-weight:750; }
+#sheet-root .time-reset { color:var(--ph-brand); font-size:12px; min-height:44px; }
+#sheet-root .time-day-summary { background:var(--ph-wash); color:var(--ph-brand); font-size:12px; border-radius:12px; }
+
+/* Picker content keeps the original 44px wheel step and scroll snapping. */
+#picker-root .picker-dialog-kicker { display:none; }
+#picker-root .picker-choice-list { padding:4px; gap:4px; background:var(--ph-soft); border:0; }
+#picker-root .picker-choice-copy strong { color:var(--ph-ink); font-size:14px; }
+#picker-root .picker-choice .picker-choice-glyph,
+#picker-root .picker-choice:hover { background:var(--ph-surface); border-color:transparent; color:var(--ph-ink); }
+#picker-root .picker-choice.is-selected { color:var(--ph-ink); background:var(--ph-surface); border-color:var(--ph-fine); }
+#picker-root .picker-choice.is-selected .picker-choice-glyph { color:var(--ph-focus-ink); background:var(--ph-focus); }
+#picker-root .picker-choice-check { color:var(--ph-brand); }
+#picker-root .picker-choice-copy small,
+#picker-root .picker-sheet-hint,
+#time-picker-root :is(.time-wheel-label,.time-picker-hint,.time-picker-kicker) { color:var(--ph-muted); font-size:11px; }
+#time-picker-root .time-wheel-center { background:var(--ph-wash); border:0; }
+#time-picker-root .time-wheel-item { color:var(--ph-muted); }
+#time-picker-root .time-wheel-item.selected { color:var(--ph-brand); }
+#time-picker-root .time-colon { color:var(--ph-ink); }
+#time-picker-root .time-clear { background:var(--ph-soft); color:var(--ph-ink); border:0; }
+#time-picker-root .time-apply { background:var(--ph-focus); color:var(--ph-focus-ink); border:0; }
+#time-picker-root .time-picker-actions button { padding:6px; font-size:13px; font-weight:750; }
+@media (max-width:375px) {
+  #sheet-root .quick-state-btn, #sheet-root .quick-preset { font-size:12px; }
+  #sheet-root .quick-date-center { font-size:14px; }
+}
+@media (max-width:339px) {
+  #sheet-root .quick-state-btn svg { display:none; }
+}
+@media (max-height:680px) {
+  #sheet-root .is-hourly .quick-editor-list { gap:8px; }
+  #sheet-root .is-hourly .quick-pay { margin-top:10px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #sheet-root .quick-sheet, #picker-root .picker-sheet, #time-picker-root .time-picker-sheet {
+    animation:quick-sheet-in .19s ease-out;
+  }
+}

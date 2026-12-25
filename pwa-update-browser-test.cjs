@@ -68,7 +68,7 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await page.waitForFunction(()=>document.querySelector("#pwa-update-banner").hidden===false,{timeout:9000});
   assert.equal(await page.$eval("#pwa-update-now",n=>n.textContent),"Mettre à jour");
-  assert.equal(await page.$eval(".settings-fineprint",n=>n.textContent.includes("v2.5")),true);
+  assert.equal(await page.$eval(".settings-fineprint",n=>n.textContent.includes("v3.0")),true);
   const pending=await page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
   assert.equal(pending,true);
   assert.deepEqual((await page.evaluate(()=>JSON.parse(localStorage.getItem("shift-planner-archive-v2")))).records,snapshotBefore.records);

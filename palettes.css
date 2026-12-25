@@ -1,0 +1,159 @@
+/* Each ordered set also paints its preview, independent of the current selection. */
+html[data-palette=ocean], [data-sample=ocean] {
+  --p1:#0d1b2a; --p2:#1b263b; --p3:#415a77; --p4:#778da9; --p5:#e0e1dd;
+  --night:var(--p1); --paper:var(--p5); --deep:var(--p2); --paint:var(--p3); --glow:var(--p4);
+  --work:var(--p3); --on-work:var(--paper); --off:var(--p4); --on-off:var(--night);
+}
+html[data-palette=terracotta], [data-sample=terracotta] {
+  --p1:#250202; --p2:#f8f5ef; --p3:#fd5304; --p4:#d8cfc3; --p5:#82746b;
+  --night:var(--p1); --paper:var(--p2); --deep:var(--p5); --paint:var(--p3); --glow:var(--p4);
+  --work:var(--p3); --on-work:var(--night); --off:var(--p4); --on-off:var(--night);
+}
+html[data-palette=cinema], [data-sample=cinema] {
+  --p1:#bf2c1e; --p2:#fbcb32; --p3:#1f1d1e; --p4:#f5ecd7; --p5:#672e1b;
+  --night:var(--p3); --paper:var(--p4); --deep:var(--p5); --paint:var(--p1); --glow:var(--p2);
+  --work:var(--p2); --on-work:var(--night); --off:var(--p1); --on-off:var(--paper);
+}
+html[data-palette=olive], [data-sample=olive] {
+  --p1:#000000; --p2:#7a8450; --p3:#570f17; --p4:#f58f29; --p5:#eef1bd;
+  --night:var(--p1); --paper:var(--p5); --deep:var(--p3); --paint:var(--p2); --glow:var(--p4);
+  --work:var(--p2); --on-work:var(--night); --off:var(--p3); --on-off:var(--paper);
+}
+html[data-palette=soleil], [data-sample=soleil] {
+  --p1:#003049; --p2:#d62828; --p3:#f77f00; --p4:#fcbf49; --p5:#eae2b7;
+  --night:var(--p1); --paper:var(--p5); --deep:var(--p2); --paint:var(--p3); --glow:var(--p4);
+  --work:var(--p4); --on-work:var(--night);
+  --off:color-mix(in srgb,var(--p2) 80%,var(--night)); --on-off:var(--paper);
+}
+
+/* Appearance is orthogonal to palette. Derive quiet surfaces and text from its endpoints. */
+html[data-palette] {
+  --app-bg:var(--paper); --ink:var(--night); --surface:var(--paper);
+  --surface-soft:color-mix(in srgb,var(--ink) 6%,var(--surface));
+  --muted:color-mix(in srgb,var(--ink) 81%,var(--surface));
+  --line:color-mix(in srgb,var(--ink) 18%,var(--surface));
+  --blue:color-mix(in srgb,var(--ink) 72%,var(--paint));
+  --gold:color-mix(in srgb,var(--ink) 76%,var(--glow));
+  --accent:var(--night); --on-accent:var(--paper);
+  --tint:color-mix(in srgb,var(--paint) 14%,var(--surface));
+  --shade:color-mix(in srgb,var(--night) 48%,transparent);
+  --soft-shadow:color-mix(in srgb,var(--night) 10%,transparent);
+
+  color:var(--ink); background:var(--app-bg); accent-color:var(--accent);
+}
+html[data-palette][data-theme=dark] {
+  --app-bg:var(--night); --ink:var(--paper);
+  --surface:color-mix(in srgb,var(--night) 80%,var(--deep));
+  --accent:var(--glow); --on-accent:var(--night);
+  --blue:color-mix(in srgb,var(--ink) 83%,var(--glow));
+  --gold:color-mix(in srgb,var(--ink) 84%,var(--paint));
+}
+html[data-palette=ocean][data-theme=dark] { --surface:var(--p2); }
+html[data-palette=terracotta] { --accent:var(--p3); --on-accent:var(--p1); }
+html[data-palette=cinema][data-theme=light] { --accent:var(--p1); }
+html[data-palette=olive][data-theme=light] { --accent:var(--p3); }
+html[data-palette=soleil][data-theme=light] { --accent:var(--off); }
+
+/* Five full-size radio targets with independent swatches and a selected marker. */
+.palette-field { min-width:0; border:0; padding:0; margin:0 0 16px; }
+.palette-field legend { padding:0; }
+#palette-options { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+#palette-options label { position:relative; cursor:pointer; display:grid; min-height:46px; }
+#palette-options input { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; }
+.palette-swatch {
+  position:relative; display:grid; grid-template-columns:repeat(5,1fr); direction:ltr;
+  border:2px solid transparent; padding:3px; border-radius:12px; pointer-events:none;
+}
+.palette-swatch span:first-child { background:var(--p1); border-radius:6px 0 0 6px; }
+.palette-swatch span:nth-child(2) { background:var(--p2); }
+.palette-swatch span:nth-child(3) { background:var(--p3); }
+.palette-swatch span:nth-child(4) { background:var(--p4); }
+.palette-swatch span:last-child { background:var(--p5); border-radius:0 6px 6px 0; }
+.palette-swatch::before { content:""; position:absolute; inset:3px; border-radius:6px; box-shadow:inset 0 0 0 1px var(--line); }
+#palette-options input:checked + .palette-swatch { border-color:var(--blue); }
+#palette-options input:checked + .palette-swatch::after {
+  content:"✓"; position:absolute; right:-3px; bottom:-4px; background:var(--ink); color:var(--surface);
+  border-radius:50%; width:17px; height:17px; font-size:12px; line-height:17px;
+  font-weight:800; text-align:center; box-shadow:0 0 0 2px var(--surface);
+}
+#palette-options input:focus-visible + .palette-swatch { outline:2px solid var(--blue); outline-offset:2px; }
+.palette-caption { display:flex; gap:8px; align-items:baseline; margin:8px 3px 0; line-height:1.55; font-size:12px; }
+#palette-default, #palette-note { font-size:11px; color:var(--muted); }
+#palette-note { line-height:1.5; margin:6px 0 0; }
+@media (forced-colors:active) { .palette-swatch { forced-color-adjust:none; } }
+
+/* Calendar, pay summary and settings, including the optional winter skin. */
+html[data-palette] .app-shell { box-shadow:0 12px 55px var(--soft-shadow); }
+html[data-palette] :focus-visible { outline-color:var(--blue); }
+html[data-palette] :is(.button-primary,.winter-toggle[aria-checked=true] .winter-switch) {
+  background:var(--accent); color:var(--on-accent);
+}
+html[data-palette] :is(.card-head-icon,.archive-safety-icon,.action-main svg,.winter-toggle-icon) { color:var(--blue); }
+html[data-palette] :is(.winter-toggle-icon,.card-head-icon,.archive-safety-icon) { background:var(--tint); }
+html[data-palette] :is(.winter-toggle-copy small,.winter-storage-note,.money-input-wrap>span,.action-arrow svg) { color:var(--muted); }
+html[data-palette] .archive-safety strong { color:var(--ink); }
+html[data-palette] .winter-switch { background:var(--muted); }
+html[data-palette] .winter-switch::after { background:var(--surface); box-shadow:0 1px 3px var(--soft-shadow); }
+html[data-palette] .winter-toggle[aria-checked=true] .winter-switch::after { background:var(--on-accent); }
+html[data-palette] .finance-settings-note { border-inline-start-color:var(--paint); }
+html[data-palette] .field-control { color:var(--ink); background:var(--surface-soft); border-color:var(--line); }
+html[data-palette] .field-control::placeholder { color:var(--muted); }
+html[data-palette] .field-control option { background:var(--surface); color:var(--ink); }
+html[data-palette] .field-control:focus { background:var(--surface); border-color:var(--blue); }
+html[data-palette] .appearance-option input:checked + .appearance-value { color:var(--on-accent); background:var(--accent); box-shadow:none; }
+html[data-palette] .appearance-option input:focus-visible + .appearance-value { outline-color:var(--blue); }
+html[data-palette] .history-empty { color:var(--muted); }
+/* Shift editor, time wheels and selection sheets. */
+html[data-palette] :is(.quick-overlay,.picker-scrim,.time-picker-overlay) { background:var(--shade); }
+html[data-palette] :is(.quick-sheet,.picker-sheet,.time-picker-sheet,.pwa-update-banner) {
+  background:var(--surface); color:var(--ink); border-color:var(--line);
+  box-shadow:0 10px 40px var(--shade);
+}
+html[data-palette] :is(.sheet-handle,.picker-grabber,.time-picker-grabber) { background:var(--line); }
+html[data-palette] :is(.quick-shift-editor,.quick-day-arrow,.picker-trigger,.picker-choice-glyph) {
+  background:var(--surface); border-color:var(--line); color:var(--blue);
+}
+html[data-palette] :is(.quick-state-btn,.quick-preset,.picker-choice-list,.picker-dismiss,.picker-trigger-arrow) {
+  background:var(--surface-soft); border-color:var(--line); color:var(--ink);
+}
+html[data-palette] :is(.quick-shift-icon,.picker-trigger-symbol,.picker-trigger[aria-expanded=true] .picker-trigger-arrow) {
+  background:var(--tint); color:var(--blue);
+}
+html[data-palette] :is(.quick-day-arrow:active,.time-value-button:not(:disabled):active) { background:var(--tint); }
+html[data-palette] :is(.quick-state-btn[data-state=work].selected,.quick-preset-work.is-selected) {
+  background:var(--work); color:var(--on-work); border-color:var(--work);
+}
+html[data-palette] :is(.quick-state-btn[data-state=off].selected,.quick-preset-off.is-selected) {
+  background:var(--off); color:var(--on-off); border-color:var(--off);
+}
+html[data-palette] .quick-state-btn[data-state=unset].selected {
+  background:var(--tint); color:var(--ink); border-color:var(--blue);
+}
+html[data-palette] .picker-trigger { box-shadow:none; }
+html[data-palette] .picker-trigger:hover { border-color:var(--blue); background:var(--surface-soft); }
+html[data-palette] .picker-trigger[aria-expanded=true] { border-color:var(--blue); box-shadow:0 0 0 3px var(--tint); }
+html[data-palette] .picker-dialog-kicker { color:var(--muted); }
+html[data-palette] .picker-choice:hover { background:var(--surface); }
+html[data-palette] .picker-choice.is-selected { background:var(--tint); border-color:var(--blue); }
+html[data-palette] .picker-choice.is-selected .picker-choice-glyph {
+  background:var(--accent); color:var(--on-accent); border-color:var(--accent);
+}
+html[data-palette] .picker-choice-check { color:var(--blue); }
+html[data-palette] :is(.time-apply,.pwa-update-now) {
+  background:var(--accent); color:var(--on-accent); border-color:var(--accent);
+}
+html[data-palette] .time-apply { border-color:var(--accent)!important; }
+html[data-palette] .pay-mode-option input:checked+span { box-shadow:0 1px 5px var(--line); }
+html[data-palette] :is(.quick-sheet,.picker-sheet,.time-picker-sheet,.pwa-update-actions) :focus-visible,
+html[data-palette] :is(.picker-trigger,.time-reset,.time-value-button):focus-visible,
+html[data-palette] .pay-mode-option input:focus-visible+span { outline-color:var(--blue); }
+
+/* Validation, autosave and transient messages. */
+html[data-palette] .pay-incomplete-notice { background:var(--surface); border-color:var(--gold); color:var(--gold); }
+html[data-palette] .day.has-time-warning::after { background:var(--gold); }
+html[data-palette] .settings-autosave-status[data-state=saved] { color:var(--blue); }
+html[data-palette] :is(.settings-autosave-status[data-state=invalid],.settings-autosave-status[data-state=error],
+  .time-range-status.is-warning,.settings-field-feedback) { color:var(--gold); }
+html[data-palette] .settings-autosave-status[data-state] .settings-autosave-dot { background:currentColor; }
+html[data-palette] .field-control[aria-invalid=true] { border-color:var(--gold)!important; }
+html[data-palette] .toast { background:var(--ink); color:var(--surface); box-shadow:0 9px 30px var(--shade); }

@@ -34,7 +34,7 @@ export const hourlyTranslations={
     "shiftTag": "Créneau",
     "pickerHint": "Faites défiler les heures et les minutes.",
     "timeSaved": "Horaire enregistré",
-    "rateLabel": "Taux par créneau",
+    "rateLabel": "Montant par shift",
     "defaultTimesTitle": "Horaires par défaut",
     "defaultTimesHint": "Utilisés tant qu’aucun horaire personnel n’est saisi. Vos horaires du calendrier restent prioritaires.",
     "defaultTimesTag": "Horaires par défaut",

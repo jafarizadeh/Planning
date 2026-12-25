@@ -55,6 +55,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   assert.equal(await page.$('#settings-form button[type="submit"]'),null);
   assert.equal((await pay()).totalCents,79500);
   const translations=await page.evaluate(async()=>{const m=await import('./translations-asia.mjs');return m.asianTranslations;});
+  const labels=await page.evaluate(async()=>(await import('./interface.mjs')).labels);
   for(const code of ['zh','hi','ur']){
    const dict=translations[code];
    await setLanguage(code);
@@ -77,20 +78,26 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
      await settings();
      let sizes=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,w:innerWidth}));
      assert.ok(sizes.doc<=sizes.w,code+' settings overflow '+width);
+     await page.click('#nav-history');
+     assert.ok(await visible('#history-heading'));
+     assert.equal(await page.$eval('#history-heading',e=>e.textContent),labels[code].history);
+     assert.equal(await page.$eval('#history-title',e=>e.textContent),dict.historyTitle);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),code+' history overflow '+width);
      await home();
      assert.equal((await pay()).totalCents,79500);assert.equal((await pay()).envelopeCents,8400);
-     assert.equal(await page.$eval('[data-text="historyTitle"]',e=>e.textContent),dict.historyTitle);
      assert.equal(await page.$eval('#home-view',e=>e.getAttribute('aria-label')),dict.calendarTab);
      const weekdays=await page.$$eval('#weekdays .weekday',items=>items.map(e=>e.textContent));assert.equal(weekdays.length,7);assert.ok(weekdays.every(Boolean));
      sizes=await page.evaluate(()=>({doc:document.documentElement.scrollWidth,w:innerWidth}));assert.ok(sizes.doc<=sizes.w,code+' home overflow '+width);
      if(width===375&&theme==='light'){
-      await page.$eval('#go-today',e=>e.click());await wait(280);
+      await tap('#go-today');await wait(280);
+      assert.ok(await visible('.quick-sheet [data-action="set-shift"][data-date="2026-10-15"]'));
+      await closeDay();
       await page.screenshot({path:OUT+'/planning-v24-'+code+'-home.png',fullPage:false});
      }
      await openDay();
      const headings=await page.$$eval('.quick-shift-label strong',items=>items.map(e=>e.textContent));
      assert.deepEqual(headings,[dict.morning,dict.evening]);
-     assert.equal(await page.$eval('#sheet-heading',e=>e.textContent),dict.entryTitle);
+     assert.equal(await page.$eval('#sheet-heading',e=>e.textContent),labels[code].shifts||dict.entryTitle);
      assert.equal(await page.$eval('[data-action="pick-time"][data-shift="morning"][data-boundary="start"] strong',e=>e.textContent),'09:15');
      assert.equal(await page.$eval('[data-action="set-shift"][data-shift="morning"][data-state="work"] span:last-child',e=>e.textContent),dict.worked);
      const geometry=await page.evaluate(()=>({w:innerWidth,doc:document.documentElement.scrollWidth,sheet:document.querySelector('.quick-sheet').getBoundingClientRect().width,
@@ -137,6 +144,6 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   assert.equal((await archive()).settings.language,'hi');assert.equal(await page.$eval('html',e=>e.dir),'ltr');
   assert.deepEqual((await archive()).records,initial.records);assert.equal((await pay()).totalCents,79500);
   assert.deepEqual(errors,[]);
-  console.log('PASS v2.4: eight-language real picker, 3 new complete translations, Urdu RTL, localized fixed shift labels, 18 phone/theme layouts, time wheels, no naming card, autosave, legacy metadata, payroll/history unchanged, reload/backup/offline/IndexedDB recovery.');
+  console.log('PASS: eight-language real picker, 3 new complete translations, Urdu RTL, localized fixed shift labels, 18 phone/theme layouts, time wheels, no naming card, autosave, legacy metadata, payroll/history unchanged, reload/backup/offline/IndexedDB recovery.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;});

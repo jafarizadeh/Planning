@@ -15,6 +15,8 @@ export const PUBLIC_ASSETS=[
  "service-worker.js","manifest.webmanifest","icon.svg",
  "favicon-v2.png","apple-touch-icon-v2.png","icon-192-v2.png",
  "icon-512-v2.png","vercel.json",
+ "palettes.css","palettes.mjs",
+ "interface.mjs","manrope.ttf","manrope-OFL.txt","planning.css","settings-v3.css","shift-v3.css",
  "winter-theme.css","winter-theme.mjs","winter-sleigh.svg","winter-pines.svg","winter-santa.gif"
 ];
 const files=new Set(PUBLIC_ASSETS);
@@ -57,6 +59,6 @@ for(const filename of files){
 fs.writeFileSync(path.join(output,"service-worker.js"),
  worker.replace(marker,'const CACHE_NAME = "planning-offline-'+revision+'";'));
 fs.writeFileSync(path.join(output,"version.json"),
- JSON.stringify({app:"Planning",revision,version:"2.5"},null,2)+"\n");
+ JSON.stringify({app:"Planning",revision,version:"3.0"},null,2)+"\n");
 console.log("Public release "+revision+": "+allowed.size+" files in "+output);
 console.log("Excluded: tests, local backups, device data and private credentials.");
