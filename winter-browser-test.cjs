@@ -28,16 +28,10 @@ const KEY = 'planning-winter-theme-v1';
     const ready = async () => { await page.waitForFunction(() => document.documentElement.dataset.archiveReady === 'true' && document.documentElement.dataset.winter); await pause(200); };
     const tap = async selector => { await page.$eval(selector, el => el.scrollIntoView({block: 'center'})); await page.click(selector); };
     const visible = selector => page.$eval(selector, el => !!el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
-    const sleighOpen = () => page.$eval('#winter-scene', el => el.getAttribute('aria-pressed') === 'true');
-    const showSleigh = async () => {
-      if (!await sleighOpen()) await tap('#winter-scene');
-      assert.ok(await sleighOpen());
-      await page.waitForFunction(() => {
-        const image = document.querySelector('.winter-sleigh');
-        return image.getAttribute('src') === './winter-santa.gif' && image.complete;
-      });
-      assert.ok(await visible('.winter-sleigh'));
-      assert.ok(await page.$eval('.winter-sleigh', el => el.naturalWidth === 480 && el.naturalHeight === 160));
+    const checkPanorama = async () => {
+      assert.ok(await visible('.ph-panorama .ph-peaks'));
+      assert.equal(await page.$eval('.ph-panorama', el => el.querySelectorAll('button, [role="button"], img').length), 0);
+      assert.equal(await page.$eval('.ph-scene', el => getComputedStyle(el).pointerEvents), 'none');
     };
     const snapshot = () => page.evaluate(async () => {
       const keys = ['shift-planner-records-v1', 'shift-planner-settings-v1', 'shift-planner-archive-v2', 'shift-planner-archive-fallback-v2'];
@@ -56,8 +50,7 @@ const KEY = 'planning-winter-theme-v1';
     await page.goto(URL, {waitUntil: 'networkidle0'});
     await ready();
     assert.ok(await visible('.ph-panorama #winter-snow'));
-    assert.ok(await visible('#winter-scene'));
-    assert.equal(await sleighOpen(), false);
+    await checkPanorama();
     assert.equal(await page.$eval('#salary-total', el => el.textContent.replace(/\s/g, '')), '800,00€');
     assert.equal(await page.$eval('#envelope-amount', el => el.textContent.replace(/\s/g, '')), '89,00€');
     const before = await snapshot();
@@ -72,7 +65,12 @@ const KEY = 'planning-winter-theme-v1';
         IDBObjectStore.prototype[method] = function(...args) { window.winterWrites.push({kind: 'idb', method, store: this.name}); return original.apply(this, args); };
       }
     });
-    await showSleigh();
+    const panorama = await page.$eval('.ph-panorama', el => {
+      const {x, y, width, height} = el.getBoundingClientRect();
+      return {x: x + width * 0.83, y: y + height * 0.7};
+    });
+    await page.touchscreen.tap(panorama.x, panorama.y);
+    await checkPanorama();
     assert.equal(await visible('#envelope-amount'), false);
     await tap('#envelope-card');
     assert.equal(await page.$eval('#envelope-card', el => el.getAttribute('aria-expanded')), 'true');
@@ -83,17 +81,16 @@ const KEY = 'planning-winter-theme-v1';
     assert.equal(await page.$eval('#envelope-card', el => el.getAttribute('aria-expanded')), 'false');
     assert.equal(await visible('#envelope-amount'), false);
     await tap('#nav-settings');
-    assert.equal(await page.$eval('.winter-sleigh', el => el.getAttribute('src')), './winter-sleigh.svg');
     await tap('#winter-toggle');
     assert.equal(await page.$eval('html', el => el.dataset.winter), 'off');
     await tap('#nav-home');
     assert.equal(await visible('#winter-snow'), false);
-    assert.equal(await visible('#winter-scene'), false);
+    await checkPanorama();
     await tap('#nav-settings'); await tap('#winter-toggle');
     assert.equal(await page.$eval('#winter-toggle', el => el.getAttribute('aria-checked')), 'true');
     await tap('#nav-home');
     assert.ok(await visible('#winter-snow'));
-    assert.ok(await visible('#winter-scene'));
+    await checkPanorama();
     await tap('#next-month');
     assert.equal(await page.$eval('#envelope-card', el => el.getAttribute('aria-disabled')), 'true');
     await tap('#envelope-card');
@@ -103,12 +100,12 @@ const KEY = 'planning-winter-theme-v1';
     const writes = await page.evaluate(() => window.winterWrites);
     assert.deepEqual(writes, [{kind: 'storage', method: 'setItem', key: KEY}, {kind: 'storage', method: 'setItem', key: KEY}]);
     results.push('Exact payroll localStorage and IndexedDB preserved; only cosmetic preference written');
-    results.push('Sleigh and envelope controls, unchanged surplus and locked month behavior');
+    results.push('Unobstructed salary panorama, envelope controls, unchanged surplus and locked month behavior');
 
     await tap('#nav-settings'); await tap('#winter-toggle');
     await page.reload({waitUntil: 'networkidle0'}); await ready();
     assert.equal(await page.$eval('html', el => el.dataset.winter), 'off');
-    assert.equal(await visible('#winter-scene'), false);
+    assert.equal(await visible('#winter-snow'), false);
     await tap('#nav-settings'); await tap('#winter-toggle');
     results.push('Winter preference survives reload; original appearance restored when off');
 
@@ -119,6 +116,7 @@ const KEY = 'planning-winter-theme-v1';
     await page.screenshot({path: OUT + '/planning-winter-settings.png', fullPage: true});
     await tap('#nav-home'); await tap('#envelope-card'); await pause(450);
     assert.equal(await page.$eval('html', el => el.dir), 'rtl');
+    await checkPanorama();
     await page.screenshot({path: OUT + '/planning-winter-dark-rtl.png', fullPage: true});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     for (const selector of ['#previous-month', '#next-month', '#calendar-grid [data-date="2026-11-15"]']) {
@@ -145,27 +143,29 @@ const KEY = 'planning-winter-theme-v1';
     await tap('.quick-close');
     results.push('Shift editor and time picker stay interactive through the snow layer');
 
-    await showSleigh();
     await page.emulateMediaFeatures([{name: 'prefers-reduced-motion', value: 'reduce'}]);
-    await page.waitForFunction(() => document.querySelector('.winter-sleigh').getAttribute('src') === './winter-sleigh.svg');
-    assert.equal(await visible('#winter-snow'), false);
-    assert.equal(await page.$eval('.winter-sleigh', el => getComputedStyle(el).animationName), 'none');
+    await page.waitForSelector('#winter-snow', {hidden: true});
+    await checkPanorama();
     await page.emulateMediaFeatures([{name: 'prefers-reduced-motion', value: 'no-preference'}]);
-    await page.waitForFunction(() => document.querySelector('.winter-sleigh').getAttribute('src') === './winter-santa.gif');
+    await page.waitForSelector('#winter-snow', {visible: true});
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable: true, value: true}); document.dispatchEvent(new Event('visibilitychange')); });
     assert.equal(await page.$eval('.winter-flake', el => getComputedStyle(el).animationPlayState), 'paused');
-    assert.equal(await page.$eval('.winter-sleigh', el => el.getAttribute('src')), './winter-sleigh.svg');
     await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
-    results.push('Reduced-motion stops snow and sleigh; hidden-page handler pauses animation');
+    assert.equal(await page.$eval('.winter-flake', el => getComputedStyle(el).animationPlayState), 'running');
+    results.push('Reduced motion hides snowfall; hidden-page handler pauses and resumes animation');
 
     await page.evaluate(async () => { const registration = await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, {once: true})); });
-    const cacheCheck = await page.evaluate(async () => Promise.all(['winter-theme.css', 'winter-theme.mjs', 'winter-sleigh.svg', 'winter-pines.svg', 'winter-santa.gif'].map(async file => !!await caches.match(new globalThis.URL(file, location.href)))));
-    assert.ok(cacheCheck.every(Boolean));
+    const winterFiles = await page.evaluate(async () => {
+      const names = (await caches.keys()).filter(name => name.startsWith('planning-offline-'));
+      const entries = await Promise.all(names.map(async name => (await caches.open(name)).keys()));
+      return entries.flat().map(req => new URL(req.url).pathname.split('/').pop()).filter(name => name.startsWith('winter-')).sort();
+    });
+    assert.deepEqual(winterFiles, ['winter-theme.css', 'winter-theme.mjs']);
     const offlineBefore = await snapshot();
     await page.setOfflineMode(true); await page.reload({waitUntil: 'networkidle0'}); await ready();
     assert.equal(await page.$eval('html', el => el.dataset.winter), 'on');
     assert.ok(await visible('#winter-snow'));
-    await showSleigh();
+    await checkPanorama();
     assert.deepEqual(JSON.parse((await snapshot()).local['shift-planner-archive-v2']).records, JSON.parse(offlineBefore.local['shift-planner-archive-v2']).records);
     results.push('All winter assets cached; offline reload retains decoration and work records');
     assert.deepEqual(errors, []); assert.deepEqual([...externalRequests], []);

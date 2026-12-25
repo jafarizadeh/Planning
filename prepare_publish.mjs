@@ -17,7 +17,7 @@ export const PUBLIC_ASSETS=[
  "icon-512-v2.png","vercel.json",
  "palettes.css","palettes.mjs",
  "interface.mjs","install-count.mjs","manrope.ttf","manrope-OFL.txt","planning.css","settings-v3.css","shift-v3.css",
- "winter-theme.css","winter-theme.mjs","winter-sleigh.svg","winter-pines.svg","winter-santa.gif"
+ "winter-theme.css","winter-theme.mjs"
 ];
 const files=new Set(PUBLIC_ASSETS);
 for(const filename of files){

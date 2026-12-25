@@ -30,10 +30,9 @@ The palette is stored on this device under `planning-palette-v1` and shared
 across open tabs. If storage is unavailable, the selection applies to the
 current page. It stays separate from work records, pay settings and backups.
 
-**Réglages → Ambiance d’hiver** adds winter details to the landscape in the
-pay summary. With winter mode on, tap the right side of the landscape to see
-the sleigh. The winter switch defaults to on, works year-round and saves its
-own local preference under `planning-winter-theme-v1`.
+**Réglages → Ambiance d’hiver** adds snowfall and winter details to the
+landscape in the pay summary. The switch defaults to on, works year-round
+and saves its own local preference under `planning-winter-theme-v1`.
 
 ## Pay and settings
 

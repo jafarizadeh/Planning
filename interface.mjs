@@ -16,7 +16,6 @@ const paths = {
   users:"M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7M16 4.2a3.5 3.5 0 0 1 0 6.6M18 14.3a5 5 0 0 1 4 4.9v.8",
   clock:"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 6v6l4 2",
   calendarDays:calendar+" M8 14h.1m3.9 0h.1m3.9 0h.1M8 17.5h.1m3.9 0h.1",
-  gift:"M3 8h18v4H3ZM5 12v9h14v-9M12 8v13M12 8C1 9 6-4 12 8C18-4 23 9 12 8",
   calendarCheck:calendar+" M9 15l2 2 4-4",
   left:"M15 5l-7 7 7 7",right:"M9 5l7 7-7 7",down:"M6 9l6 6 6-6",close:"M6 6l12 12M6 18L18 6",
   mail:"M5 5h14q3 0 3 3v8q0 3-3 3H5q-3 0-3-3V8q0-3 3-3M3 7l9 6 9-6",

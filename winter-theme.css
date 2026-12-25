@@ -15,8 +15,7 @@
   from { transform: translate3d(0, -12px, 0); }
   to { transform: translate3d(var(--snow-drift), 180px, 0); }
 }
-html[data-winter-paused] .winter-flake,
-html[data-winter-paused] .winter-sleigh { animation-play-state: paused; }
+html[data-winter-paused] .winter-flake { animation-play-state: paused; }
 
 .winter-controls { margin-bottom: 18px; padding: 14px; }
 .winter-toggle {
@@ -45,19 +44,6 @@ html[data-winter-paused] .winter-sleigh { animation-play-state: paused; }
 .winter-storage-note { color: #627184; font-size: 10px; line-height: 1.6; margin: 10px 0 0; }
 @media (prefers-reduced-motion: reduce) {
   .winter-snow { display: none !important; }
-  .winter-sleigh { animation: none; }
   .winter-switch, .winter-switch::after { transition: none; }
 }
-html:not([data-winter=on]) :is(.ph-speck,.ph-cap,.ph-house,#winter-scene){display:none}
-#winter-scene{
-  position:absolute;inset:0 0 0 auto;width:36%;overflow:hidden;
-  border:0;background:transparent;padding:0;outline-offset:-4px;
-}
-[dir=rtl] #winter-scene{inset:0 auto 0 0}
-#winter-scene[aria-pressed=false] img{display:none}
-.winter-sleigh{width:97%;height:auto;object-fit:contain;position:absolute;bottom:7%;right:2%}
-.winter-pines{position:absolute;bottom:0;right:0;width:26%;height:auto}
-
-.ph-box .winter-gift{display:none}
-.ph-summary:has(#winter-scene[aria-pressed=true]) #mail-icon{display:none}
-.ph-summary:has(#winter-scene[aria-pressed=true]) .winter-gift{display:inline-flex}
+html:not([data-winter=on]) :is(.ph-speck,.ph-cap,.ph-house){display:none}

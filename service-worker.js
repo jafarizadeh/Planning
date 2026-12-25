@@ -1,7 +1,7 @@
 // This value is fingerprinted from all public assets during the release build.
 const CACHE_NAME = "planning-offline-v17-safe-updates";
 const ASSETS = ["./","./index.html","./styles.css","./theme-v13.css","./ios-picker-v14.css","./ios-picker-v14.mjs","./quick-shifts-v15.css","./app.mjs","./hourly-pay.css","./hourly-translations.mjs","./time-picker.mjs","./pwa-updater.mjs","./pwa-update-translations.mjs","./translations-extra.mjs","./language-config.mjs","./translations-asia.mjs","./core.mjs","./archive-db.mjs","./icon.svg","./favicon-v2.png","./apple-touch-icon-v2.png","./icon-192-v2.png","./icon-512-v2.png","./manifest.webmanifest","./palettes.css","./palettes.mjs",
- "./interface.mjs","./install-count.mjs","./manrope.ttf","./manrope-OFL.txt","./planning.css","./settings-v3.css","./shift-v3.css","./winter-theme.css","./winter-theme.mjs","./winter-sleigh.svg","./winter-pines.svg","./winter-santa.gif"];
+ "./interface.mjs","./install-count.mjs","./manrope.ttf","./manrope-OFL.txt","./planning.css","./settings-v3.css","./shift-v3.css","./winter-theme.css","./winter-theme.mjs"];
 self.addEventListener("install", event => {
   // The first install can activate immediately; later releases wait for user
   // consent so a calendar or salary edit is never unexpectedly interrupted.
@@ -16,6 +16,15 @@ self.addEventListener("activate", event => {
     // Keep the previous app shell available to any other tab still on it.
     const ours=names.filter(name=>name.startsWith("planning-offline-")&&name!==CACHE_NAME);
     await Promise.all(ours.slice(0,-1).map(name=>caches.delete(name)));
+    if(ours.length){
+      // Remove retired winter artwork even from the retained app shell.
+      const previous=await caches.open(ours[ours.length-1]);
+      const retired=(await previous.keys()).filter(request=>{
+        const url=new URL(request.url);
+        return url.origin===self.location.origin && /\/winter-[^/]+\.(gif|svg)$/.test(url.pathname);
+      });
+      await Promise.all(retired.map(request=>previous.delete(request)));
+    }
     await self.clients.claim();
   }));
 });
