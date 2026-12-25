@@ -1,4 +1,5 @@
 import test from "node:test";
+import vm from "node:vm";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -41,4 +42,49 @@ test("public build changes PWA release fingerprint whenever a public asset chang
   const pub=fs.readdirSync(path.join(temporary,"publish")).sort();
   assert.deepEqual(pub,[...names,"version.json"].sort());
  }finally{fs.rmSync(temporary,{recursive:true,force:true});}
+});
+
+test("production analytics emits only the canonical page, without app data",()=>{
+ const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+ const code=html.split('<script id="web-analytics">')[1].split('</script>')[0];
+ const home="https://planning-xi-ruby.vercel.app/";
+ function load(url,{onLine=true,referrer="",globalPrivacyControl=false}={}){
+  const scripts=[];
+  const window={addEventListener:(event,handler)=>{assert.equal(event,"load");window.load=handler;}};
+  const document={referrer,head:{append:node=>scripts.push(node)},createElement:name=>({name})};
+  const location=new URL(url);
+  vm.runInNewContext(code,{URL,document,window,location,navigator:{onLine,globalPrivacyControl}});
+  window.load();
+  return {scripts,filter:window.vaq?.[0]?.[1],location};
+ }
+ for(const url of [home,home+"index.html"]){
+  const {scripts,filter,location}=load(url);
+  assert.equal(scripts.length,1);
+  assert.equal(scripts[0].src,"/_vercel/insights/script.js");
+  assert.equal(scripts[0].referrerPolicy,"no-referrer");
+  assert.equal(scripts[0].async,true);
+  const event={type:"pageview",url,extra:{shift:"morning",amount:600}};
+  assert.deepEqual({...filter(event)},{type:"pageview",url:home});
+  assert.equal(filter({type:"event",url,name:"shift"}),null);
+  assert.equal(filter({...event,url:home+"?amount=600"}),null);
+  location.hash="private";
+  assert.equal(filter(event),null);
+ }
+ for(const url of [home+"?name=sample",home+"#private",home+"history","http://localhost:8080/","https://preview.vercel.app/"]){
+  assert.equal(load(url).scripts.length,0);
+ }
+ assert.equal(load(home,{onLine:false}).scripts.length,0);
+ assert.equal(load(home,{globalPrivacyControl:true}).scripts.length,0);
+ assert.equal(load(home,{referrer:"https://example.com/orders/123"}).scripts.length,0);
+});
+
+test("the offline worker neither caches nor intercepts Vercel Analytics",()=>{
+ const handlers={};
+ const origin="https://planning-xi-ruby.vercel.app";
+ const worker=fs.readFileSync(path.join(root,"service-worker.js"),"utf8");
+ vm.runInNewContext(worker,{URL,self:{location:{origin},addEventListener:(name,fn)=>handlers[name]=fn}});
+ for(const [method,path] of [["GET","script.js"],["POST","view"]]){
+  handlers.fetch({request:{method,url:origin+"/_vercel/insights/"+path},respondWith:()=>assert.fail("analytics intercepted")});
+ }
+ assert.ok(!worker.split("self.addEventListener")[0].includes("insights"));
 });

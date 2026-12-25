@@ -173,6 +173,18 @@ The inline Tabler sun and moon icons are shared by the appearance controls and
 the morning and evening shifts. Decorative SVGs are hidden from screen readers.
 The labels are localized.
 
+## Web Analytics
+
+The two production domains load Vercel Web Analytics after the app has loaded
+online. Only visits to the app entry page are counted. The loader skips URLs
+with parameters or fragments, detailed referrers and browsers signaling Global
+Privacy Control. The analytics script is outside the offline cache.
+
+No custom events are sent for shifts, pay, settings, exports or installations.
+The [Vercel dashboard](https://vercel.com/jafarizadeh89-2733/planning/analytics)
+reports visitors and page views. These metrics cannot establish the number of
+people who installed the app.
+
 ## Safe PWA updates
 
 Web updates do not require a reinstall. Planning checks for changes on return,

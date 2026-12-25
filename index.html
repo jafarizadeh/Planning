@@ -261,5 +261,29 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module" src="./winter-theme.mjs"></script>
 <script type="module" src="./app.mjs"></script>
+<script id="web-analytics">
+// Optional production pageviews only. The offline app never depends on this script.
+window.addEventListener("load", () => {
+  const sites = ["https://planning-xi-ruby.vercel.app", "https://planning-jafarizadeh89-2733.vercel.app"];
+  if (!sites.includes(location.origin) || !navigator.onLine || navigator.globalPrivacyControl) return;
+  const home = location.origin + "/";
+  const isHome = url => url === home || url === home + "index.html";
+  if (!isHome(location.href)) return;
+  if (document.referrer) {
+    const source = new URL(document.referrer);
+    if (source.href !== source.origin + "/" && !isHome(source.href)) return;
+  }
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va("beforeSend", event => {
+    if (event.type !== "pageview" || !isHome(event.url) || !isHome(location.href)) return null;
+    return { type: "pageview", url: home };
+  });
+  const script = document.createElement("script");
+  script.src = "/_vercel/insights/script.js";
+  script.async = true;
+  script.referrerPolicy = "no-referrer";
+  document.head.append(script);
+}, {once:true});
+</script>
 </body>
 </html>
