@@ -13,6 +13,8 @@ export const labels = {
 const calendar = "M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3M8 3v4m8-4v4M3 10h18";
 const paths = {
   calendar,
+  users:"M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M9 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7M16 4.2a3.5 3.5 0 0 1 0 6.6M18 14.3a5 5 0 0 1 4 4.9v.8",
+  clock:"M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M12 6v6l4 2",
   calendarDays:calendar+" M8 14h.1m3.9 0h.1m3.9 0h.1M8 17.5h.1m3.9 0h.1",
   gift:"M3 8h18v4H3ZM5 12v9h14v-9M12 8v13M12 8C1 9 6-4 12 8C18-4 23 9 12 8",
   calendarCheck:calendar+" M9 15l2 2 4-4",
@@ -29,8 +31,68 @@ export function icon(name){
   return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
 }
 
+const installLabels = {
+  fr: ["Installations cumulées", "Dernier total connu", "Indisponible",
+    "Chaque profil de navigateur compte une fois. Les installations existantes sont ajoutées à la prochaine ouverture de l’app. Ce total ne mesure ni les personnes distinctes ni les utilisateurs actifs."],
+  en: ["Total installations", "Last known total", "Unavailable",
+    "Each browser profile counts once. Existing installations are added the next time the app opens. This total counts neither unique people nor active users."],
+  fa: ["مجموع نصب‌ها", "آخرین آمار ثبت‌شده", "در دسترس نیست",
+    "هر پروفایل مرورگر یک‌بار شمرده می‌شود. نصب‌های قبلی با باز شدن بعدی برنامه به مجموع اضافه می‌شوند. این عدد تعداد افراد یکتا یا کاربران فعال را نشان نمی‌دهد."],
+  de: ["Installationen insgesamt", "Letzter bekannter Stand", "Nicht verfügbar",
+    "Jedes Browserprofil zählt einmal. Bestehende Installationen werden beim nächsten Öffnen der App erfasst. Die Zahl gibt weder die Anzahl verschiedener Personen noch die der aktiven Nutzer an."],
+  es: ["Instalaciones acumuladas", "Último total conocido", "No disponible",
+    "Cada perfil del navegador cuenta una vez. Las instalaciones anteriores se suman al volver a abrir la aplicación. El total no representa personas distintas ni usuarios activos."],
+  zh: ["累计安装次数", "上次记录的总数", "暂时无法获取",
+    "每个浏览器配置文件只计一次。已有的安装会在下次打开应用时计入。该总数不代表独立用户数或活跃用户数。"],
+  hi: ["कुल इंस्टॉलेशन", "पिछली बार दर्ज कुल संख्या", "उपलब्ध नहीं है",
+    "हर ब्राउज़र प्रोफ़ाइल एक बार गिनी जाती है। पुराने इंस्टॉलेशन अगली बार ऐप खोलने पर जुड़ते हैं। यह संख्या अलग-अलग व्यक्तियों या सक्रिय उपयोगकर्ताओं की गिनती नहीं है।"],
+  ur: ["کل انسٹالیشنز", "آخری دستیاب تعداد", "دستیاب نہیں",
+    "ہر براؤزر پروفائل ایک بار گنا جاتا ہے۔ پہلے سے انسٹال شدہ ایپس اگلی بار کھلنے پر شمار ہوتی ہیں۔ یہ تعداد الگ الگ افراد یا فعال صارفین کی گنتی نہیں ہے۔"]
+};
+
+export function renderInstallCount(count, stale = false) {
+  const badge = document.getElementById("install-badge");
+  if (!badge) return;
+  const language = document.documentElement.lang || "fr";
+  const [title, cached, unavailable, description] = installLabels[language] || installLabels.fr;
+  const valid = Number.isSafeInteger(count) && count >= 0;
+  const full = valid ? count.toLocaleString(language) : unavailable;
+  const brief = valid && count >= 10000
+    ? count.toLocaleString(language, {notation:"compact", maximumFractionDigits:1})
+    : full;
+  const heading = [title, valid && stale ? cached : "", full].filter(Boolean).join(" · ");
+  document.getElementById("install-count").textContent = valid ? brief : "—";
+  document.getElementById("install-stale").hidden = !(valid && stale);
+  document.getElementById("install-heading").textContent = heading;
+  document.getElementById("install-description").textContent = description;
+  badge.setAttribute("aria-label", heading);
+}
+
+function setupInstallBadge() {
+  const badge = document.getElementById("install-badge");
+  const info = document.getElementById("install-info");
+  if (!badge || !info) return;
+  function show(open) {
+    info.hidden = !open;
+    badge.setAttribute("aria-expanded", String(open));
+  }
+  badge.addEventListener("click", () => show(info.hidden));
+  function closeOutside(event) {
+    if (!info.hidden && !badge.contains(event.target) && !info.contains(event.target)) show(false);
+  }
+  document.addEventListener("click", closeOutside);
+  document.addEventListener("focusin", closeOutside);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !info.hidden) {
+      show(false);
+      badge.focus({preventScroll:true});
+    }
+  });
+}
+
 export function setupArtwork(){
   for(const node of document.querySelectorAll("[data-icon]")) node.innerHTML=icon(node.dataset.icon);
+  setupInstallBadge();
   const el=id=>document.getElementById("ph-"+id);
 
   const tree=(x,y,h,color)=>'<span class="ph-tr" style="left:'+x+'%;bottom:'+y+'%;height:'+h+'%;width:'+h*.205+'%;background:var(--ph-'+color+')"></span>';

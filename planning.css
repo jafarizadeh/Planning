@@ -29,7 +29,33 @@ body{font:500 14px/1.35 Manrope,"Noto Sans Arabic",-apple-system,BlinkMacSystemF
 :where(#home-view,.ph-header,.ph-nav,#history-view,#month-picker) button:active:not(:disabled){transform:scale(.965)}
 :where(#home-view,.ph-header,.ph-nav,#history-view,#month-picker) button:disabled{cursor:default}
 .ph-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ph-header{padding:10px var(--ph-pad) 9px;min-height:64px}
+.ph-header{position:relative;flex-wrap:wrap;padding:10px var(--ph-pad) 9px;min-height:64px}
+.ph-identity{display:flex;align-items:center;gap:8px}
+.ph-header .ph-today{margin-inline-start:auto}
+#install-badge{min-width:44px;min-height:44px;color:var(--ph-muted)}
+.ph-install-pill{
+  display:inline-flex;align-items:center;gap:4px;padding:5px 8px;
+  border-radius:20px;background:var(--ph-soft);color:var(--ph-ink);
+  font-size:12px;font-weight:750;line-height:1.2;white-space:nowrap
+}
+#install-badge svg{width:15px;height:15px;color:var(--ph-brand)}
+#install-stale svg{width:12px;height:12px;color:var(--ph-muted)}
+#install-badge[aria-expanded=true] .ph-install-pill{background:var(--ph-wash);color:var(--ph-brand)}
+#install-info{
+  position:absolute;z-index:12;top:calc(100% - 5px);inset-inline:var(--ph-pad);
+  max-width:324px;margin-inline:auto;padding:14px 16px;border-radius:16px;
+  color:var(--ph-ink);background:var(--ph-surface);border:1px solid var(--ph-fine);
+  box-shadow:0 8px 24px var(--ph-shadow);font-size:13px;line-height:1.55;overflow-wrap:anywhere
+}
+#install-info strong{font-weight:800}
+#install-info p{margin:5px 0 0;color:var(--ph-muted)}
+@media(max-width:395px){
+  .ph-identity{gap:5px}
+  .ph-install-pill{font-size:11px;gap:3px;padding:5px 6px}
+}
+@media(max-width:359px){
+  .ph-header .ph-today span{padding:8px;font-size:11px}
+}
 .ph-brand{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-1px}
 .ph-logo{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:var(--ph-focus);color:var(--ph-focus-ink);box-shadow:inset 0 1px 2px color-mix(in srgb,var(--ph-light) 26%,transparent),0 3px 6px var(--ph-shadow)}
 .ph-logo svg{width:20px;height:20px;stroke-width:2.1}

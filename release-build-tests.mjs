@@ -88,3 +88,54 @@ test("the offline worker neither caches nor intercepts Vercel Analytics",()=>{
  }
  assert.ok(!worker.split("self.addEventListener")[0].includes("insights"));
 });
+
+import {installationCount, registrationId} from "./server/install-counter.mjs";
+import {randomUUID} from "node:crypto";
+
+test("installation requests accept only a same-origin random receipt",()=>{
+ const id=randomUUID();
+ const headers={"content-type":"application/json",host:"planning.example",origin:"https://planning.example"};
+ assert.equal(registrationId({headers,body:{id}}),id);
+ for(const body of [{id,amount:55},{id:""},null,{name:"sample"},[id]]) {
+  assert.equal(registrationId({headers,body}),null);
+ }
+ for(const change of [{origin:"https://elsewhere.example"},{"content-type":"text/plain"},{"content-length":"999"}]){
+  assert.equal(registrationId({headers:{...headers,...change},body:{id}}),null);
+ }
+});
+
+test("unique installation total survives concurrent creation, write collisions and lost acknowledgments",async()=>{
+ let content=null, version=0;
+ const path="test.json";
+ class Conflict extends Error {}
+ const storage={
+  BlobPreconditionFailedError:Conflict,
+  async get(key, options){
+   assert.equal(key,path);
+   assert.deepEqual(options,{access:"private",useCache:false});
+   return content===null ? null : {stream:new Response(content).body,blob:{etag:String(version)}};
+  },
+  async put(key,value,options){
+   assert.equal(key,path);
+   assert.equal(options.access,"private");
+   assert.equal(options.addRandomSuffix,false);
+   if(content===null)assert.equal(options.allowOverwrite,false);
+   else if(options.ifMatch!==String(version))throw new Conflict();
+   content=value;
+   version++;
+  }
+ };
+ const count=id=>installationCount(storage,path,id);
+ const a=randomUUID(),b=randomUUID(),c=randomUUID(),d=randomUUID();
+ assert.equal(await count(),0);
+ await Promise.all([count(a),count(a),count(b)]);
+ assert.equal(await count(),2);
+ await Promise.all([count(c),count(d)]);
+ assert.equal(await count(c),4);
+ assert.equal(version,4);
+ assert.equal(JSON.parse(content).length,4);
+ for(const id of [a,b,c,d])assert.ok(!content.includes(id));
+ content='{"bad":1}';
+ await assert.rejects(count(randomUUID()),/Invalid installation ledger/);
+ assert.equal(version,4);
+});

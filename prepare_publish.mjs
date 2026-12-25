@@ -16,7 +16,7 @@ export const PUBLIC_ASSETS=[
  "favicon-v2.png","apple-touch-icon-v2.png","icon-192-v2.png",
  "icon-512-v2.png","vercel.json",
  "palettes.css","palettes.mjs",
- "interface.mjs","manrope.ttf","manrope-OFL.txt","planning.css","settings-v3.css","shift-v3.css",
+ "interface.mjs","install-count.mjs","manrope.ttf","manrope-OFL.txt","planning.css","settings-v3.css","shift-v3.css",
  "winter-theme.css","winter-theme.mjs","winter-sleigh.svg","winter-pines.svg","winter-santa.gif"
 ];
 const files=new Set(PUBLIC_ASSETS);

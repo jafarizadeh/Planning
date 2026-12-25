@@ -7,7 +7,8 @@ import {
   effectiveTiming, resetTiming, sanitizeDefaultTimes, validDefaultSchedule
 } from "./core.mjs";
 import { loadArchiveFromDb, saveArchiveToDb, requestDurableStorage, waitForArchiveWrites } from "./archive-db.mjs";
-import { labels, icon, setupArtwork } from "./interface.mjs";
+import { setupInstallCount } from "./install-count.mjs";
+import { labels, icon, setupArtwork, renderInstallCount } from "./interface.mjs";
 import { applyTheme, setupPalettes } from "./palettes.mjs";
 import { setupPickers } from "./ios-picker-v14.mjs";
 import { extraTranslations } from "./translations-extra.mjs";
@@ -476,6 +477,7 @@ function renderTranslations(preserveDrafts=false) {
   document.documentElement.dir = languageDirection(settings.language);
   applyTheme(settings.theme);
   translatePalettes(settings.language);
+  refreshInstallLabel();
   const todayButton = $("go-today");
   todayButton.setAttribute("aria-label", t("today")+" · "+ui("shifts"));
   todayButton.title = formatToday();
@@ -1249,6 +1251,7 @@ window.addEventListener("storage",event=>{
 });
 setupArtwork();
 const translatePalettes=setupPalettes();
+const refreshInstallLabel=setupInstallCount(renderInstallCount);
 const timePicker=createTimePicker({getText:t});
 const pickerControls = setupPickers({getText:t,getLanguage:()=>settings.language});
 renderAll();

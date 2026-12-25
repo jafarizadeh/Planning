@@ -26,7 +26,20 @@
 <body>
 <div id="app" class="app-shell">
 <header class="ph-line ph-header">
- <h1 class="ph-brand"><span class="ph-logo" data-icon="calendarCheck"></span>Planning</h1>
+ <div class="ph-identity">
+  <h1 class="ph-brand"><span class="ph-logo" data-icon="calendarCheck"></span>Planning</h1>
+  <button id="install-badge" type="button" aria-controls="install-info" aria-expanded="false" aria-describedby="install-description" aria-label="Installations cumulées">
+   <span class="ph-install-pill">
+    <span data-icon="users"></span>
+    <bdi id="install-count" dir="ltr">—</bdi>
+    <span id="install-stale" data-icon="clock" hidden></span>
+   </span>
+  </button>
+  <div id="install-info" hidden>
+   <strong id="install-heading" aria-live="polite"></strong>
+   <p id="install-description"></p>
+  </div>
+ </div>
  <button class="ph-today" id="go-today" type="button" aria-haspopup="dialog"><span data-text="today">Aujourd’hui</span></button>
 </header>
 <main class="app-content">

@@ -149,6 +149,7 @@ PLANNING_TEST_URL=http://127.0.0.1:8080/ node languages-browser-test.cjs
 PLANNING_TEST_URL=http://127.0.0.1:8080/ node icons-browser-test.cjs
 PLANNING_TEST_URL=http://127.0.0.1:8080/ node palette-browser-test.cjs
 PLANNING_TEST_URL=http://127.0.0.1:8080/ node winter-browser-test.cjs
+PLANNING_TEST_URL=http://127.0.0.1:8080/ node install-count-browser-test.cjs
 ```
 
 Set `PUPPETEER_MODULE` to an installed Puppeteer module when it is outside the
@@ -172,6 +173,26 @@ from desktop browser emulation.
 The inline Tabler sun and moon icons are shared by the appearance controls and
 the morning and evening shifts. Decorative SVGs are hidden from screen readers.
 The labels are localized.
+
+## Installation counter
+
+Tap the group icon beside **Planning** to see the full count and what it
+measures. A clock marks the last known count when the service is unreachable.
+An unknown count displays a dash. The static development server has no counter API.
+
+A browser visit only reads the shared count. An installation event or a launch
+in standalone mode registers the app once per storage profile. Existing
+installations are included when next opened in that mode and online. Clearing
+site data, using another device or a separate browser profile can lead to
+more than one registration per person. Uninstalling does not subtract from the
+total. Clients with Global Privacy Control enabled do not register. These are
+client-reported installations, not authenticated users.
+
+A random UUID stays on the device until the server confirms the registration.
+Retries use the same UUID. The browser then retains only a registration marker
+and the last displayed total. The private Blob store keeps a set of SHA-256
+digests to handle retries and concurrent submissions. The API returns just
+the total. It never uses the work archive, pay, backups or analytics events.
 
 ## Web Analytics
 
@@ -204,7 +225,11 @@ and `app/equipe` contains the employer app.
 
 Use **Other** as the framework preset, the repository root as the project root,
 `node prepare_publish.mjs` as the build command and `publish` as the output
-directory. No install command is needed.
+directory. Use Node.js 22 or later and `npm ci --ignore-scripts` for the
+server dependency. Connect a private Vercel Blob store to this project. The
+function at `api/installations.mjs` uses the server-only `BLOB_READ_WRITE_TOKEN`
+and separates production from preview data using `VERCEL_ENV`. Keep the API,
+server files and dependencies outside the static output.
 
 The Python wrapper runs the same dependency-free Node builder. Its fingerprint
 of public assets determines `version.json` and the service worker cache name.
